@@ -91,7 +91,7 @@
     <section class="view" id="view-to-watch" data-section="to-watch" data-list="unwatched" aria-labelledby="toWatchTitle" hidden>
       <div class="view-head">
         <h2 class="view-title" id="toWatchTitle">not watched yet</h2>
-        <p class="view-count" data-count></p>
+        <p class="view-count" data-count role="status"></p>
         <div class="tonight-choices"><button class="tonight-btn" type="button" data-tonight data-hint="picks one card at random from the list below, the filters and the search included">
           <span class="tonight-spark" aria-hidden="true">✦</span> what tonight?
         </button>
@@ -102,7 +102,7 @@
         <input class="search-input" type="search" placeholder="find a title" aria-label="find a title" autocomplete="off" spellcheck="false" enterkeyhint="search" data-search />
         <div class="toolbar-buttons">
           <button class="pill filters-toggle" type="button" aria-expanded="false" aria-controls="filtersToWatch" data-hint="show only some of the cards: planned or started, new or a rewatch">
-            filters <span class="caret" aria-hidden="true"></span>
+            <span data-filter-label>filters</span> <span class="caret" aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -111,7 +111,11 @@
       <p class="search-hint" data-search-hint hidden><a href="#/watched" data-search-other></a></p>
 
       <div class="controls filter-panel" id="filtersToWatch" popover role="group" aria-label="Filters for the cards not watched yet">
-        <div class="filter-heading"><strong>narrow it down</strong><button class="pill" type="button" data-filters-close aria-label="Close filters">done</button></div>
+        <div class="filter-heading">
+          <strong>narrow it down</strong>
+          <button class="pill" type="button" data-filters-clear disabled>clear filters</button>
+          <button class="pill" type="button" data-filters-close aria-label="Close filters">done</button>
+        </div>
         <div class="control-row">
           <div class="control-caption">
             progress
@@ -173,14 +177,14 @@
     <section class="view" id="view-watched" data-section="watched" data-list="watched" aria-labelledby="watchedTitle" hidden>
       <div class="view-head">
         <h2 class="view-title" id="watchedTitle">watched already</h2>
-        <p class="view-count" data-count></p>
+        <p class="view-count" data-count role="status"></p>
       </div>
 
       <div class="toolbar">
         <input class="search-input" type="search" placeholder="find a title" aria-label="find a title" autocomplete="off" spellcheck="false" enterkeyhint="search" data-search />
         <div class="toolbar-buttons">
           <button class="pill filters-toggle" type="button" aria-expanded="false" aria-controls="filtersWatched" data-hint="sort by our hearts, or show only some of the cards">
-            filters <span class="caret" aria-hidden="true"></span>
+            <span data-filter-label>filters</span> <span class="caret" aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -189,7 +193,11 @@
       <p class="search-hint" data-search-hint hidden><a href="#/to-watch" data-search-other></a></p>
 
       <div class="controls filter-panel" id="filtersWatched" popover role="group" aria-label="Sorting and filters for the watched cards">
-        <div class="filter-heading"><strong>sort &amp; filter</strong><button class="pill" type="button" data-filters-close aria-label="Close filters">done</button></div>
+        <div class="filter-heading">
+          <strong>sort &amp; filter</strong>
+          <button class="pill" type="button" data-filters-clear disabled>clear filters</button>
+          <button class="pill" type="button" data-filters-close aria-label="Close filters">done</button>
+        </div>
         <div class="control-row">
           <div class="control-caption">
             favorites

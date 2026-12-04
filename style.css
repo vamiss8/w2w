@@ -876,13 +876,14 @@ footer.instant-hide {
 
 .filter-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   font-family: var(--font-body);
   font-size: 0.85rem;
 }
 
+.filter-heading strong { margin-inline-end: auto; }
 .filter-panel .control-row { justify-items: start; }
 .filter-panel .control-group { justify-content: flex-start; }
 .filters-toggle[aria-expanded="true"] { border-color: var(--vlad); }

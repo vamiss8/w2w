@@ -68,10 +68,10 @@ function sortWatched(rows, mode) {
 
 // every control is a radio, and every one remembers its choice
 const CONTROLS = [
-  { name: "uw-progress", key: "uwProgress", fallback: "uw-progress-all" },
-  { name: "uw-status", key: "uwStatus", fallback: "uw-status-all" },
+  { name: "uw-progress", key: "uwProgress", fallback: "uw-progress-all", list: LIST_TO_WATCH },
+  { name: "uw-status", key: "uwStatus", fallback: "uw-status-all", list: LIST_TO_WATCH },
   { name: "w-sort", key: "wSort", fallback: "w-sort-recent" },
-  { name: "w-status", key: "wStatus", fallback: "w-status-all" },
+  { name: "w-status", key: "wStatus", fallback: "w-status-all", list: LIST_WATCHED },
 ];
 
 // the checked radio's id, minus the name in front of it: "all", "planned",
@@ -197,6 +197,10 @@ function describeList(view, list, rows, shown) {
   const count = view.querySelector("[data-count]");
   const empty = view.querySelector("[data-empty]");
   const state = cardsLoadState();
+  const activeFilters = CONTROLS.filter(control => control.list === list && chosen(control.name) !== "all").length;
+
+  view.querySelector("[data-filter-label]").textContent = activeFilters ? `filters (${activeFilters})` : "filters";
+  view.querySelector("[data-filters-clear]").disabled = activeFilters === 0;
 
   if (empty) {
     empty.hidden = state === "loaded" && shown > 0;
@@ -209,7 +213,9 @@ function describeList(view, list, rows, shown) {
 
   if (!count || state !== "loaded") return;
 
-  if (list === LIST_WATCHED) {
+  if (searchQuery() || activeFilters) {
+    count.textContent = `showing ${shown} of ${rows.length}`;
+  } else if (list === LIST_WATCHED) {
     count.textContent = `${rows.length} watched together`;
   } else {
     const planned = rows.filter(r => stateOf(r) === STATE_PLANNED).length;
@@ -331,6 +337,8 @@ export function initializeLists() {
   localStorage.removeItem("filtersOpen");
   document.querySelectorAll(".filters-toggle").forEach(button => {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
+    const list = panel.closest("[data-list]").dataset.list;
+    const done = panel.querySelector("[data-filters-close]");
     panel.addEventListener("toggle", e => {
       button.setAttribute("aria-expanded", String(e.newState === "open"));
     });
@@ -342,7 +350,15 @@ export function initializeLists() {
       const top = below + panel.offsetHeight <= innerHeight - 12 ? below : Math.max(12, rect.top - panel.offsetHeight - 10);
       panel.style.setProperty("--filter-top", `${top}px`);
     });
-    panel.querySelector("[data-filters-close]").addEventListener("click", () => {
+    panel.querySelector("[data-filters-clear]").addEventListener("click", () => {
+      for (const control of CONTROLS.filter(control => control.list === list)) {
+        document.getElementById(control.fallback).checked = true;
+        localStorage.removeItem(control.key);
+      }
+      done.focus({ preventScroll: true });
+      scheduleRender();
+    });
+    done.addEventListener("click", () => {
       panel.hidePopover();
       button.focus({ preventScroll: true });
     });
