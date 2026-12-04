@@ -84,6 +84,31 @@ test("a long log comes a page at a time", async ({ page }) => {
   await expect(page.locator("#logsMore")).toHaveText("no more");
 });
 
+test("load more keeps timestamp ties and does not repeat rows from realtime", async ({ page }) => {
+  const ts = "2026-10-28T12:30:00.123456+00:00";
+  await page.addInitScript(ts => {
+    for (let i = 0; i < 53; i += 1) {
+      window.__fake.db.logs.push({ id: 2000 + i, ts, user_name: "vlad", action: "add_card", card_id: null, details: { title: `card ${i}` } });
+    }
+  }, ts);
+  await openAsGuest(page);
+  await goTo(page, "activity");
+  await expect(lines(page)).toHaveCount(50);
+  await expect(lines(page).first()).toHaveAttribute("data-key", "2052");
+  await expect(lines(page).last()).toHaveAttribute("data-key", "2003");
+
+  const { id } = await write(page, { id: 1999, ts, user_name: "vika", action: "add_card", details: { title: "A live entry" } });
+  const live = lines(page).filter({ hasText: "A live entry" });
+  await expect(live).toHaveAttribute("data-key", String(id));
+
+  await page.locator("#logsMore").click();
+  await expect(lines(page)).toHaveCount(FIXTURES.logs.length + 54);
+  await expect(lines(page).nth(52)).toHaveAttribute("data-key", "2000");
+  await expect(lines(page).nth(53)).toHaveAttribute("data-key", String(id));
+  await expect(live).toHaveCount(1);
+  await expect(page.locator("#logsMore")).toHaveText("no more");
+});
+
 test("episode marks credit the account that recorded them, and an evening folds into the last", async ({ page }) => {
   await signIn(page, "vlad");
   await goTo(page, "activity");
