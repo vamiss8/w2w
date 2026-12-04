@@ -175,6 +175,17 @@
     }
     return out;
   }
+  // The log cursor uses an OR of comparisons and AND groups.
+  function orGroupsOf(logic) {
+    if (!logic) return [];
+    return logic.slice(1, -1).match(/and\([^()]+\)|[^,]+/g).map(group => {
+      const terms = group.startsWith("and(") ? group.slice(4, -1).split(",") : [group];
+      return terms.map(term => {
+        const [, col, op, val] = /^(\w+)\.(eq|lt)\.(.+)$/.exec(term);
+        return { col, op, val };
+      });
+    });
+  }
   function matches(row, filters) {
     return filters.every(({ col, op, val }) => {
       const a = row[col];
@@ -228,11 +239,18 @@
 
     if (method === "GET") {
       if (!PUBLIC.has(table) && !member) return respond(200, [], accept);
-      let out = rows.filter(r => matches(r, filters));
+      const orGroups = orGroupsOf(params.get("or"));
+      let out = rows.filter(r => matches(r, filters) && (!orGroups.length || orGroups.some(group => matches(r, group))));
       const order = params.get("order");
       if (order) {
-        const [col, dir] = order.split(".");
-        out.sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (dir === "desc" ? -1 : 1));
+        const keys = order.split(",").map(key => key.split("."));
+        out.sort((a, b) => {
+          for (const [col, dir] of keys) {
+            if (a[col] < b[col]) return dir === "desc" ? 1 : -1;
+            if (a[col] > b[col]) return dir === "desc" ? -1 : 1;
+          }
+          return 0;
+        });
       }
       const limit = params.get("limit");
       if (limit) out = out.slice(0, Number(limit));
