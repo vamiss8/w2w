@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 test("the list narrows as a title is typed", async ({ page }) => {
   await box(page, "to-watch").fill("kingdom");
   await expect.poll(() => order(page, "unwatched")).toEqual([12]);
+  await expect(page.locator("#view-to-watch [data-count]")).toHaveText("showing 1 of 10");
 
   await box(page, "to-watch").fill("THE");
   await expect.poll(() => order(page, "unwatched")).toEqual([3, 7, 11, 21]);
@@ -58,6 +59,33 @@ test("the filters still apply to what the search finds", async ({ page }) => {
   await page.locator('label[for="w-status-11"]').click();
   await box(page, "watched").fill("a");
   await expect.poll(() => order(page, "watched")).toEqual([18, 2]);
+});
+
+test("saved filters are visible and can be cleared together without clearing the search", async ({ page }) => {
+  const view = page.locator("#view-to-watch");
+  const toggle = view.locator(".filters-toggle");
+  const clear = view.getByRole("button", { name: "clear filters" });
+  await toggle.click();
+  await expect(clear).toBeDisabled();
+  await view.locator('label[for="uw-progress-started"]').click();
+  await view.locator('label[for="uw-status-11"]').click();
+  await expect(toggle).toHaveText(/filters \(2\)/);
+  await expect(view.locator("[data-count]")).toHaveText("showing 1 of 10");
+
+  await page.reload();
+  await expect(toggle).toHaveText(/filters \(2\)/);
+  await box(page, "to-watch").fill("the");
+  await expect.poll(() => order(page, "unwatched")).toEqual([21]);
+  await toggle.click();
+  await clear.click();
+  await expect(view.getByRole("button", { name: "Close filters" })).toBeFocused();
+  await expect(clear).toBeDisabled();
+  await expect(box(page, "to-watch")).toHaveValue("the");
+  await expect(view.locator("[data-count]")).toHaveText("showing 4 of 10");
+
+  await page.reload();
+  await expect(view.locator("[data-filter-label]")).toHaveText("filters");
+  await expect(view.locator("[data-count]")).toHaveText("6 planned · 4 started");
 });
 
 test("escape empties the box, and a slash finds it", async ({ page }) => {
