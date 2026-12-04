@@ -22,9 +22,9 @@ const PAGE_SIZE = 50;
 
 const LS_WHO = "logWho";
 
-// every line fetched so far, newest first, and where the next page starts
-let entries = [];
-let cursorTs = null;
+// fetched and live rows share an id, even when both arrive during one fetch
+const entries = new Map();
+let cursor = null;
 let hasMore = true;
 let loading = false;
 let loaded = false;
@@ -137,6 +137,12 @@ const WEEKDAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "shor
 const WEEKDAY_YEAR = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 
+// Date.parse rounds down to milliseconds, but Postgres keeps microseconds.
+const fraction = ts => Number(ts.match(/\.\d+/)?.[0] ?? 0);
+function newestFirst(a, b) {
+  return Date.parse(b.ts) - Date.parse(a.ts) || fraction(b.ts) - fraction(a.ts) || b.id - a.id;
+}
+
 function dayTitle(date) {
   const now = new Date();
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
@@ -210,11 +216,11 @@ function draw() {
   const list = document.getElementById(LIST_ID);
   if (!list) return;
 
-  const days = group(entries);
+  const days = group([...entries.values()].sort(newestFirst));
 
-  if (failed && !entries.length) {
+  if (failed && !entries.size) {
     list.replaceChildren(note("could not load the activity. reload to try again"));
-  } else if (!entries.length && !hasMore) {
+  } else if (!entries.size && !hasMore) {
     list.replaceChildren(note(who() === "all" ? "no activity yet" : `nothing from ${who()} yet`));
   } else {
     list.replaceChildren(...days.map(day => {
@@ -241,8 +247,8 @@ function draw() {
 async function loadPage({ reset = false } = {}) {
   if (reset) {
     generation += 1;
-    entries = [];
-    cursorTs = null;
+    entries.clear();
+    cursor = null;
     hasMore = true;
     failed = false;
     loading = false;
@@ -254,7 +260,7 @@ async function loadPage({ reset = false } = {}) {
   draw();
 
   const filter = who();
-  const { data, error } = await remoteFetchLogs(PAGE_SIZE, cursorTs, filter === "all" ? null : filter);
+  const { data, error } = await remoteFetchLogs(PAGE_SIZE, cursor, filter === "all" ? null : filter);
   if (gen !== generation) return;
   loading = false;
 
@@ -265,8 +271,8 @@ async function loadPage({ reset = false } = {}) {
     return;
   }
 
-  entries.push(...data);
-  cursorTs = data.at(-1)?.ts ?? cursorTs;
+  for (const row of data) entries.set(String(row.id), row);
+  cursor = data.at(-1) ?? cursor;
   hasMore = data.length === PAGE_SIZE;
   draw();
 }
@@ -279,13 +285,12 @@ export function reloadActivity() {
 
 // a line written somewhere, just now
 export function addLiveLogEntry(row) {
-  if (!loaded || entries.some(e => e.id === row.id)) return;
+  if (!loaded || entries.has(String(row.id))) return;
 
   const filter = who();
   if (filter !== "all" && row.user_name !== filter) return;
 
-  entries.unshift(row);
-  entries.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  entries.set(String(row.id), row);
   draw();
 }
 

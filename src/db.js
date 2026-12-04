@@ -159,9 +159,8 @@ export async function remoteInsertLog(action, details, cardIdOrNull) {
   if (error) console.error("[supabase] insert log failed", error);
 }
 
-// one page of the activity log, newest first: only lines older than beforeTs
-// when it is given, and only one person's when user is
-export async function remoteFetchLogs(limit, beforeTs, user = null) {
+// an id breaks timestamp ties so the next page can continue within a tie
+export async function remoteFetchLogs(limit, before, user = null) {
   const sb = getSupabase();
   if (!sb) return { data: null, error: null };
 
@@ -169,9 +168,10 @@ export async function remoteFetchLogs(limit, beforeTs, user = null) {
     .from("logs")
     .select("*")
     .order("ts", { ascending: false })
+    .order("id", { ascending: false })
     .limit(limit);
 
-  if (beforeTs) q = q.lt("ts", beforeTs);
+  if (before) q = q.or(`ts.lt.${before.ts},and(ts.eq.${before.ts},id.lt.${before.id})`);
   if (user) q = q.eq("user_name", user);
 
   return await q;
