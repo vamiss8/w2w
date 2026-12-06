@@ -8,7 +8,7 @@ let query = "";
 
 // the same letters however they were typed: no case, no accents on latin
 // letters, and ё read as е, the way it is written half the time. й keeps its
-// mark: in russian it is a letter of its own, not an и with an accent
+// mark: in russian it is a letter of its own; not an и with an accent
 export function fold(text) {
   return String(text || "")
     .toLowerCase()
