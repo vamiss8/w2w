@@ -1518,6 +1518,7 @@ li.is-animating {
 
 .progress {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -1542,7 +1543,8 @@ li.is-animating {
   color: var(--muted);
 }
 
-.ep-next {
+.ep-next,
+.ep-edit {
   min-width: 44px;
   padding: 6px 12px;
   border-radius: var(--pill);
@@ -1557,13 +1559,20 @@ li.is-animating {
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.ep-next:disabled {
+.ep-edit {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line-soft);
+}
+
+.ep-next:disabled,
+.ep-edit:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
 @media (hover: hover) {
-  .ep-next:not(:disabled):hover {
+  :is(.ep-next, .ep-edit):not(:disabled):hover {
     transform: translateY(-1px);
     border-color: rgba(255, 211, 106, 0.55);
     box-shadow: 0 0 16px rgba(255, 211, 106, 0.18);

@@ -95,6 +95,9 @@ function describe(entry) {
       // The account identifies who marked our shared progress, not a viewer.
       say(" marked ", el("span", "log-episode", String(d.episode || "").replace(/^s(\d+)ep/, "s$1 ep")), " of ", titleEm(title), " as watched");
       break;
+    case "set_episode":
+      say(" set the stopping point for ", titleEm(title), " to ", el("span", "log-episode", String(d.episode || "").replace(/^s(\d+)ep/, "s$1 ep")), ` for ${formatISOForUI(d.date)}`);
+      break;
     case "set_imdb":
       say(d.imdb_id ? " linked " : " unlinked ", titleEm(title), d.imdb_id ? " to its page on imdb" : " from imdb");
       break;

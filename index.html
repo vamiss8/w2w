@@ -461,6 +461,34 @@
     </div>
   </dialog>
 
+  <dialog class="dialog dialog-narrow" id="episodeDialog" aria-labelledby="episodeTitle" aria-describedby="episodeDescription">
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="episodeTitle">set episode</h2>
+      <p class="dialog-desc" id="episodeDescription"></p>
+      <form class="dialog-form" id="episodeForm">
+        <label class="field">
+          <span class="field-label">date</span>
+          <input class="field-input" id="episodeDate" type="date" required />
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span class="field-label">season <span class="field-optional">· optional</span></span>
+            <input class="field-input" id="episodeSeason" type="number" min="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span class="field-label">episode to resume from</span>
+            <input class="field-input" id="episodeNumber" type="number" min="1" inputmode="numeric" required />
+          </label>
+        </div>
+        <p class="form-error" id="episodeError" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn ghost" type="button" data-close>cancel</button>
+          <button class="btn" id="episodeSave" type="submit">save</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <!-- ARE YOU SURE. deleting a card and deleting a wish both ask here, and
        the question names what would go. src/dialogs.js -->
   <dialog class="dialog dialog-narrow" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmDesc" data-light-dismiss>
