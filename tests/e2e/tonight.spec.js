@@ -11,11 +11,11 @@ test.beforeEach(async ({ page }) => {
 test("it picks from what the list shows, and never the same card twice in a row", async ({ page }) => {
   await page.locator("#view-to-watch [data-tonight]").click();
   await expect(page.locator("#tonightDialog")).toBeVisible();
-  await expect(page.locator("#tonightPick")).toHaveText("The Grand Budapest Hotel");
-  await expect(page.locator("#tonightMeta")).toHaveText("not started yet · new to vika");
+  await expect(page.locator("#tonightPick")).toHaveText("Severance");
+  await expect(page.locator("#tonightMeta")).toHaveText("started on 10/02/2026 · new to both of us");
 
   await page.locator("#tonightAgain").click();
-  await expect(page.locator("#tonightPick")).toHaveText("Tom & Jerry: The Movie");
+  await expect(page.locator("#tonightPick")).toHaveText("Avatar: The Last Airbender");
 });
 
 test("the filters and the search say what it may pick from", async ({ page }) => {
@@ -36,8 +36,8 @@ test("this one goes to the card in the list", async ({ page }) => {
   await page.locator("#view-to-watch [data-tonight]").click();
   await page.locator("#tonightOk").click();
   await expect(page.locator("#tonightDialog")).toBeHidden();
-  await expect(card(page, 3)).toHaveClass(/is-picked/);
-  await expect(card(page, 3)).toBeInViewport();
+  await expect(card(page, 17)).toHaveClass(/is-picked/);
+  await expect(card(page, 17)).toBeInViewport();
 });
 
 test("with nothing to pick from, it says so", async ({ page }) => {

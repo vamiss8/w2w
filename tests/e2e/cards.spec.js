@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("order", () => {
-  test("not watched yet: planned in the order added, then started, latest first", async ({ page }) => {
+  test("not watched yet: started, latest first, then planned in the order added", async ({ page }) => {
     // 17 and 11 were both started on 10/02: the one added last goes first
-    await expect.poll(() => order(page, "unwatched")).toEqual([3, 7, 12, 15, 19, 22, 17, 11, 5, 21]);
+    await expect.poll(() => order(page, "unwatched")).toEqual([17, 11, 5, 21, 3, 7, 12, 15, 19, 22]);
   });
 
   test("watched: most recent first, and the card added last on top of its day", async ({ page }) => {

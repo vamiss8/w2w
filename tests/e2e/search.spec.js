@@ -15,7 +15,7 @@ test("the list narrows as a title is typed", async ({ page }) => {
   await expect(page.locator("#view-to-watch [data-count]")).toHaveText("showing 1 of 10");
 
   await box(page, "to-watch").fill("THE");
-  await expect.poll(() => order(page, "unwatched")).toEqual([3, 7, 11, 21]);
+  await expect.poll(() => order(page, "unwatched")).toEqual([11, 21, 3, 7]);
 });
 
 test("a title on the other list is pointed at, and the query goes along", async ({ page }) => {
