@@ -11,7 +11,8 @@ import { remoteDeleteCard, remoteInsertCard, remoteInsertLog, remoteSaveComment,
 import { closeDialog, confirmDialog, openDialog, whileSaving } from "./dialogs.js";
 import { activeList } from "./lists.js";
 import { cardLink } from "./router.js";
-import { dropCard, getCard, getComment, putCard, putComment } from "./store.js";
+import { fold } from "./search.js";
+import { allCards, dropCard, getCard, getComment, onStoreChange, putCard, putComment } from "./store.js";
 import { toast } from "./toast.js";
 import { getActiveUser, openAuthDialog } from "./user.js";
 
@@ -45,7 +46,7 @@ function openAddCard(list) {
   field("cardEnd").value = "";
   field("cardError").textContent = "";
   field("cardImdbResults").replaceChildren();
-  syncImdbSearch();
+    syncImdbSearch();
 
   openDialog("cardDialog", "cardTitle");
 }
@@ -118,10 +119,26 @@ function imdbIdOf(raw) {
   return /\btt\d{7,10}\b/.exec(text)?.[0];
 }
 
+function showPossibleDuplicate() {
+  const notice = field("cardDuplicate");
+  if (editingId) {
+    notice.hidden = true;
+    return;
+  }
+
+  const title = fold(field("cardTitle").value);
+  const imdb = imdbIdOf(field("cardImdb").value);
+  const match = (title || imdb) && allCards().find(row =>
+    (title && fold(row.title) === title) || (imdb && row.imdb_id === imdb));
+  notice.hidden = !match;
+  notice.textContent = match ? `already in the list: ${titleOf(match)}. you can still add a separate card.` : "";
+}
+
 function syncImdbSearch() {
   const title = field("cardTitle").value.trim();
   field("cardImdbFind").href = title ? imdbSearchUrl(title) : "https://www.imdb.com/";
   field("cardImdbResults").replaceChildren();
+  showPossibleDuplicate();
 }
 
 // Titles can name several releases. Let us choose the right one rather than
@@ -155,6 +172,7 @@ async function lookupImdb() {
             return;
           }
           field("cardImdb").value = imdbTitleUrl(id);
+          showPossibleDuplicate();
           results.replaceChildren();
           field("cardError").textContent = "";
           field("cardImdb").focus();
@@ -391,6 +409,10 @@ export function initializeCardUi() {
   });
 
   field("cardTitle")?.addEventListener("input", syncImdbSearch);
+  field("cardImdb").addEventListener("input", showPossibleDuplicate);
+  onStoreChange(() => {
+    if (field("cardDialog").open) showPossibleDuplicate();
+  });
   field("cardImdbLookup").addEventListener("click", () => whileSaving(field("cardImdbLookup"), lookupImdb));
 
   field("cardForm")?.addEventListener("submit", e => {
