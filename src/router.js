@@ -1,12 +1,14 @@
 // the sections of the page, one on screen at a time, each with an address of
 // its own: #/to-watch, #/watched, #/wishlists, #/activity, #/stats. a link to
 // one opens it, the back button walks between them, and a visit comes back to
-// the one it left.
+// the one it left. a card link follows the card to whichever list holds it.
 //
 // a magic link lands with the session in the address bar, #access_token=...,
 // and that belongs to supabase-js until it has read it. so nothing here
 // writes to the address bar on the way in: a hash that is not a section is
 // left alone, and the last section shown is opened instead.
+
+import { getCard, onStoreChange } from "./store.js";
 
 export const SECTIONS = ["to-watch", "watched", "wishlists", "activity", "stats"];
 
@@ -26,6 +28,22 @@ export function currentSection() {
 function fromHash() {
   const m = /^#\/([a-z-]+)$/.exec(location.hash);
   return m && SECTIONS.includes(m[1]) ? m[1] : null;
+}
+
+export function linkedCardId() {
+  return /^#\/card\/([1-9]\d*)$/.exec(location.hash)?.[1] ?? null;
+}
+
+export function cardLink(id) {
+  const url = new URL(location.pathname, location.origin);
+  url.hash = `/card/${id}`;
+  return url.href;
+}
+
+function linkedSection() {
+  const id = linkedCardId();
+  const row = id && getCard(id);
+  return row ? (row.state === "watched" ? "watched" : "to-watch") : null;
 }
 
 // where the last visit was. the page before this one had two tabs, and
@@ -68,10 +86,18 @@ export function goTo(section) {
 }
 
 export function initializeRouter() {
-  show(fromHash() || remembered() || "to-watch", { first: true });
+  let link = linkedCardId();
+  show(fromHash() || linkedSection() || remembered() || "to-watch", { first: true });
 
   window.addEventListener("hashchange", () => {
-    const section = fromHash();
+    const previousLink = link;
+    link = linkedCardId();
+    const section = fromHash() || linkedSection();
+    if (link !== previousLink || (section && section !== current)) show(section || current);
+  });
+
+  onStoreChange(() => {
+    const section = linkedSection();
     if (section && section !== current) show(section);
   });
 }

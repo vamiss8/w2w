@@ -205,7 +205,7 @@ export function drawCard(li, row) {
   const items = [];
   if (stateOf(row) === STATE_PLANNED) items.push(["start", "start"]);
   if (stateOf(row) !== STATE_WATCHED) items.push(["mark-watched", "mark as watched"]);
-  items.push(["edit", "edit"], ["comment", "comment"], ["delete", "delete"]);
+  items.push(["copy-link", "copy link"], ["edit", "edit"], ["comment", "comment"], ["delete", "delete"]);
   for (const [action, label] of items) {
     if (action === "delete") menu.append(el("div", "menu-sep"));
     const b = el("button", action === "delete" ? "danger" : "", label);

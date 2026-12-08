@@ -10,6 +10,7 @@ import { formatISOForUI, localISODate } from "./dates.js";
 import { remoteDeleteCard, remoteInsertCard, remoteInsertLog, remoteSaveComment, remoteUpdateCard } from "./db.js";
 import { closeDialog, confirmDialog, openDialog, whileSaving } from "./dialogs.js";
 import { activeList } from "./lists.js";
+import { cardLink } from "./router.js";
 import { dropCard, getCard, getComment, putCard, putComment } from "./store.js";
 import { toast } from "./toast.js";
 import { getActiveUser, openAuthDialog } from "./user.js";
@@ -327,6 +328,16 @@ async function deleteCard(id) {
   if (result === "deleted") await remoteInsertLog("delete_card", { title }, null);
 }
 
+async function copyCardLink(id) {
+  const link = cardLink(id);
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("link copied");
+  } catch {
+    window.prompt("copy this link", link);
+  }
+}
+
 export function initializeCardUi() {
   // one listener for every card, the ones drawn later included
   document.addEventListener("click", e => {
@@ -366,6 +377,7 @@ export function initializeCardUi() {
       if (item.dataset.action === "comment") openComment(id);
       if (item.dataset.action === "start") changeWatchState(id, STATE_STARTED);
       if (item.dataset.action === "mark-watched") changeWatchState(id, STATE_WATCHED);
+      if (item.dataset.action === "copy-link") copyCardLink(id);
       if (item.dataset.action === "delete") deleteCard(id);
       return;
     }

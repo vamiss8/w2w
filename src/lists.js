@@ -5,9 +5,10 @@
 
 import { LIST_TO_WATCH, LIST_WATCHED, STATE_PLANNED, STATE_STARTED, drawCard, listOf, normalizeStatusCode, stateOf } from "./cards.js";
 import { parseISODate } from "./dates.js";
-import { currentSection, onSectionChange } from "./router.js";
+import { currentSection, linkedCardId, onSectionChange } from "./router.js";
 import { matchesSearch, onSearchChange, searchQuery } from "./search.js";
 import { allCards, cardsLoadState, getComment, onStoreChange } from "./store.js";
+import { toast } from "./toast.js";
 import { getActiveUser, onUserChange } from "./user.js";
 
 const VIEW_OF = { [LIST_TO_WATCH]: "#view-to-watch", [LIST_WATCHED]: "#view-watched" };
@@ -147,6 +148,7 @@ export function visibleRows(list) {
 function drawLists() {
   const rows = allCards();
   const live = new Set(rows.map(r => String(r.id)));
+  const linkedId = linkedCardId();
 
   // a card the database no longer has leaves the page
   for (const [id, li] of cardEls) {
@@ -172,7 +174,9 @@ function drawLists() {
     let cursor = ul.firstElementChild;
     sorted.forEach(row => {
       const li = cardFor(row);
-      const pass = passes(row);
+      const linked = li.dataset.id === linkedId;
+      const pass = linked || passes(row);
+      li.classList.toggle("is-linked", linked);
       li.classList.toggle("is-hidden", !pass);
       if (pass) shown += 1;
       if (li !== cursor) ul.insertBefore(li, cursor);
@@ -181,6 +185,29 @@ function drawLists() {
 
     describeList(view, list, sorted, shown);
   }
+}
+
+let lastReveal = null;
+
+function revealLinkedCard(list) {
+  const id = linkedCardId();
+  if (!id) {
+    lastReveal = null;
+    return;
+  }
+  if (cardsLoadState() !== "loaded") return;
+
+  const card = cardEls.get(id);
+  const target = card ? `${list}:${id}` : `missing:${id}`;
+  if (target === lastReveal) return;
+  lastReveal = target;
+  if (!card) {
+    toast("this card could not be found");
+    return;
+  }
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ block: "center" });
 }
 
 // a search that finds titles on the other list says how many, with a link
@@ -310,9 +337,10 @@ export function scheduleRender({ animate = false } = {}) {
 
     drawLists();
     const list = activeList();
-    if (doAnimate && list) animateList(list);
+    if (doAnimate && list && !linkedCardId()) animateList(list);
     // a quiet redraw in the middle of a fade-in leaves the footer to its timer
     else if (!footerTimer) showFooterAfter(0);
+    revealLinkedCard(list);
   });
 }
 

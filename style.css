@@ -2820,6 +2820,11 @@ li.is-animating {
   animation: picked 2.4s ease;
 }
 
+.cards > li.is-linked {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 @keyframes picked {
   0%,
   60% {
