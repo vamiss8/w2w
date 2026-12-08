@@ -1,7 +1,7 @@
 // The card and latest comment entry show the same stopping point. +1 marks
 // that episode as watched and advances both, keeping one entry per day.
 
-import { FIXTURES, card, db, expect, openAsGuest, requests, signIn, test } from "./site.js";
+import { FIXTURES, card, db, expect, goTo, openAsGuest, requests, signIn, test } from "./site.js";
 
 const progress = (page, id) => card(page, id).locator(".progress");
 const comment = async (page, id, who) => (await db(page, "comments")).find(c => c.card_id === id && c.author === who)?.body;
@@ -124,4 +124,50 @@ test("creating a started series shows ep1 without logging it, then +1 saves and 
 test("a guest sees no episodes: they come out of our comments", async ({ page }) => {
   await openAsGuest(page);
   await expect(page.locator(".progress")).toHaveCount(0);
+});
+
+test("setting an episode can correct shared progress and keeps the older days and prose", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-31T12:00:00+03:00"));
+  const earlier = "10.30.2026 - s3ep11; after dinner";
+  const other = "10.31.2026 - s3ep12;";
+  await page.addInitScript(({ earlier, other }) => {
+    window.__fake.db.comments.push({ card_id: 11, author: "vlad", body: earlier });
+    window.__fake.db.comments.push({ card_id: 11, author: "vika", body: other });
+  }, { earlier, other });
+  await signIn(page);
+  const current = progress(page, 11).locator(".progress-now");
+  const edit = progress(page, 11).getByRole("button", { name: "set episode" });
+  await expect(current).toHaveText("s3 ep12");
+  await edit.click();
+  await expect(page.locator("#episodeDate")).toHaveValue("2026-10-31");
+  await expect(page.locator("#episodeSeason")).toHaveValue("3");
+  await page.locator("#episodeSeason").fill("2");
+  await page.locator("#episodeNumber").fill("1");
+  await page.evaluate(() => window.__fake.failNext("POST", "comments"));
+  await page.locator("#episodeSave").click();
+  await expect(page.locator("#episodeError")).toHaveText("could not save the episode, try again");
+  await expect(current).toHaveText("s3 ep12");
+
+  await page.locator("#episodeSave").click();
+  await expect(page.locator("#episodeDialog")).toBeHidden();
+  await expect(current).toHaveText("s2 ep1");
+  expect(await comment(page, 11, "vika")).toBe(other);
+  await goTo(page, "activity");
+  await expect(page.locator("#logsList .log-text")).toContainText(["Vlad set the stopping point for Avatar: The Last Airbender to s2 ep1 for 10/31/2026"]);
+  await goTo(page, "to-watch");
+
+  await progress(page, 11).locator(".ep-next").click();
+  await expect(current).toHaveText("s2 ep2");
+  await edit.click();
+  await page.locator("#episodeDate").fill("2026-10-30");
+  await expect(page.locator("#episodeNumber")).toHaveValue("11");
+  await page.locator("#episodeNumber").fill("10");
+  await page.locator("#episodeSave").click();
+  await expect(page.locator("#episodeDialog")).toBeHidden();
+  await expect(current).toHaveText("s2 ep2");
+
+  await card(page, 11).locator(".comment-toggle.vlad").click();
+  const history = card(page, 11).locator(".comment-body").first();
+  await expect(history.locator(".episode-code")).toHaveText(["s3 ep10", "s2 ep2"]);
+  await expect(history.locator(".comment-prose")).toHaveText(["after dinner"]);
 });
