@@ -35,13 +35,16 @@ export async function whileSaving(button, work) {
 // click beside it
 let answer = null;
 
-export function confirmDialog({ title, question, name }) {
+export function confirmDialog({ title, question, name, suffix = "?", accept = "delete", danger = true }) {
   document.getElementById("confirmTitle").textContent = title;
+  const ok = document.getElementById("confirmOk");
+  ok.textContent = accept;
+  ok.classList.toggle("danger", danger);
 
   const what = document.createElement("span");
   what.className = "dialog-name";
   what.textContent = name;
-  document.getElementById("confirmDesc").replaceChildren(question, what, "?");
+  document.getElementById("confirmDesc").replaceChildren(question, what, suffix);
 
   // a stray enter keeps what is there: the focus starts on cancel
   openDialog("confirmDialog", "confirmCancel");

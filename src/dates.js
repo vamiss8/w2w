@@ -8,6 +8,12 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+export function localISODate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 // a yyyy-mm-dd string as local midnight, or null. the time is added on
 // purpose: new Date("2026-09-23") alone is read as utc, which lands on the day
 // before anywhere west of greenwich

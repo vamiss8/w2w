@@ -62,19 +62,16 @@ export async function remoteInsertCard(payload) {
   return data;
 }
 
-export async function remoteUpdateCard(cardId, patch) {
+export async function remoteUpdateCard(cardId, patch, { expectedState } = {}) {
   const sb = getSupabase();
   if (!sb) return null;
 
   const id = parseInt(String(cardId), 10);
   if (Number.isNaN(id)) return null;
 
-  const { data, error } = await sb
-    .from("cards")
-    .update(patch)
-    .eq("id", id)
-    .select("*")
-    .single();
+  let query = sb.from("cards").update(patch).eq("id", id);
+  if (expectedState) query = query.eq("state", expectedState);
+  const { data, error } = await query.select("*").single();
 
   if (error) {
     console.error("[supabase] update card failed", error);

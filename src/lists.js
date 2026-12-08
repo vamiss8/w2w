@@ -24,9 +24,9 @@ const byAddedDesc = (a, b) => b.id - a.id;
 
 // newest first, a card with no date below every dated one, and on the same
 // day the card added last on top, so the title you just logged leads its day
-function byDateDesc(a, b) {
-  const aDate = parseISODate(a.start_date);
-  const bDate = parseISODate(b.start_date);
+function byDateDesc(a, b, dateOf) {
+  const aDate = parseISODate(dateOf(a));
+  const bDate = parseISODate(dateOf(b));
 
   if (!aDate && !bDate) return byAddedDesc(a, b);
   if (!aDate) return 1;
@@ -34,6 +34,9 @@ function byDateDesc(a, b) {
 
   return bDate - aDate || byAddedDesc(a, b);
 }
+
+const startedOn = row => row.start_date;
+const watchedOn = row => row.end_date || row.start_date;
 
 // a score as a number. one that cannot be read sorts below every real score
 function scoreOf(row, mode) {
@@ -51,15 +54,15 @@ function sortToWatch(rows) {
     const aStarted = stateOf(a) === STATE_STARTED;
     const bStarted = stateOf(b) === STATE_STARTED;
     if (aStarted !== bStarted) return aStarted ? -1 : 1;
-    return aStarted ? byDateDesc(a, b) : byAdded(a, b);
+    return aStarted ? byDateDesc(a, b, startedOn) : byAdded(a, b);
   });
 }
 
 // watched: most recent first, or by one of our scores or their average, with
 // the date breaking ties
 function sortWatched(rows, mode) {
-  if (mode === "recent") return rows.sort(byDateDesc);
-  return rows.sort((a, b) => scoreOf(b, mode) - scoreOf(a, mode) || byDateDesc(a, b));
+  if (mode === "recent") return rows.sort((a, b) => byDateDesc(a, b, watchedOn));
+  return rows.sort((a, b) => scoreOf(b, mode) - scoreOf(a, mode) || byDateDesc(a, b, watchedOn));
 }
 
 /* ---------------------------

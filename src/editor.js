@@ -6,6 +6,7 @@
 
 import { LIST_WATCHED, STATE_PLANNED, STATE_STARTED, STATE_WATCHED, imdbSearchUrl, imdbTitleUrl, normalizeStatusCode, seenBefore, setCommentOpen, stateOf, statusOf, titleOf } from "./cards.js";
 import { catalogueImdb, catalogueRequest, catalogueToken } from "./catalogue.js";
+import { formatISOForUI, localISODate } from "./dates.js";
 import { remoteDeleteCard, remoteInsertCard, remoteInsertLog, remoteSaveComment, remoteUpdateCard } from "./db.js";
 import { closeDialog, confirmDialog, openDialog, whileSaving } from "./dialogs.js";
 import { activeList } from "./lists.js";
@@ -16,6 +17,7 @@ import { getActiveUser, openAuthDialog } from "./user.js";
 // what the open forms are about: null while adding a card, the id otherwise
 let editingId = null;
 let commentCardId = null;
+const changingState = new Set();
 
 const field = id => document.getElementById(id);
 
@@ -265,6 +267,46 @@ async function saveCommentForm() {
   await remoteInsertLog("comment", { title: titleOf(getCard(id)) }, id);
 }
 
+async function changeWatchState(id, state) {
+  const me = getActiveUser();
+  const row = getCard(id);
+  if (!me || !row || changingState.has(id)) return;
+
+  const before = snapshot(row);
+  const starting = state === STATE_STARTED;
+  if (before.state === STATE_WATCHED || (starting && before.state !== STATE_PLANNED)) return;
+
+  const today = localISODate();
+  changingState.add(id);
+  try {
+    if (!starting) {
+      const sure = await confirmDialog({
+        title: "mark as watched",
+        question: "mark ",
+        name: before.title,
+        suffix: ` as watched on ${formatISOForUI(today)}?`,
+        accept: "mark as watched",
+        danger: false,
+      });
+      if (!sure) return;
+    }
+    if (getActiveUser() !== me) return;
+
+    const patch = starting ? { state, start_date: today, end_date: null } : { state, end_date: today };
+    const current = getCard(id);
+    const saved = await remoteUpdateCard(id, patch, { expectedState: before.state });
+    if (!saved) {
+      toast(`could not ${starting ? "start" : "mark as watched"} ${before.title}, try again`);
+      return;
+    }
+    putCard(saved);
+    toast(starting ? `started ${saved.title}` : `marked ${saved.title} as watched`);
+    await logEditDiffs(snapshot(current || row), snapshot(saved), id);
+  } finally {
+    changingState.delete(id);
+  }
+}
+
 async function deleteCard(id) {
   const row = getCard(id);
   if (!row) return;
@@ -322,6 +364,8 @@ export function initializeCardUi() {
 
       if (item.dataset.action === "edit") openEditCard(id);
       if (item.dataset.action === "comment") openComment(id);
+      if (item.dataset.action === "start") changeWatchState(id, STATE_STARTED);
+      if (item.dataset.action === "mark-watched") changeWatchState(id, STATE_WATCHED);
       if (item.dataset.action === "delete") deleteCard(id);
       return;
     }
