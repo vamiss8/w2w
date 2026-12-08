@@ -44,13 +44,13 @@ function scoreOf(row, mode) {
   return (vlad + vika) / 2;
 }
 
-// not watched yet: planned cards in the order they were added, then the
-// started ones, the most recently started first
+// started cards go first, most recently started first, followed by planned
+// ones in the order they were added
 function sortToWatch(rows) {
   return rows.sort((a, b) => {
     const aStarted = stateOf(a) === STATE_STARTED;
     const bStarted = stateOf(b) === STATE_STARTED;
-    if (aStarted !== bStarted) return aStarted ? 1 : -1;
+    if (aStarted !== bStarted) return aStarted ? -1 : 1;
     return aStarted ? byDateDesc(a, b) : byAdded(a, b);
   });
 }
