@@ -221,9 +221,7 @@ function draw() {
 
   const days = group([...entries.values()].sort(newestFirst));
 
-  if (failed && !entries.size) {
-    list.replaceChildren(note("could not load the activity. reload to try again"));
-  } else if (!entries.size && !hasMore) {
+  if (!entries.size && !hasMore) {
     list.replaceChildren(note(who() === "all" ? "no activity yet" : `nothing from ${who()} yet`));
   } else {
     list.replaceChildren(...days.map(day => {
@@ -235,11 +233,12 @@ function draw() {
       return li;
     }));
   }
+  if (failed) list.append(note(cursor ? "could not load more activity" : "could not load the activity"));
 
   const more = document.getElementById(MORE_ID);
   if (more) {
     more.disabled = loading || !hasMore;
-    more.textContent = loading ? "loading..." : hasMore ? "load more" : "no more";
+    more.textContent = loading ? "loading..." : failed ? "try again" : hasMore ? "load more" : "no more";
   }
 }
 
@@ -260,6 +259,7 @@ async function loadPage({ reset = false } = {}) {
 
   const gen = generation;
   loading = true;
+  failed = false;
   draw();
 
   const filter = who();
@@ -269,7 +269,6 @@ async function loadPage({ reset = false } = {}) {
 
   if (error || !data) {
     failed = true;
-    hasMore = false;
     draw();
     return;
   }

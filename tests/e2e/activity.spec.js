@@ -68,20 +68,33 @@ test("one of us at a time, asked of the database and remembered", async ({ page 
   await expect(lines(page)).toHaveCount(vikas);
 });
 
-test("a long log comes a page at a time", async ({ page }) => {
+test("a long log comes a page at a time and failed pages can be retried", async ({ page }) => {
   await page.addInitScript(() => {
     for (let i = 0; i < 60; i += 1) {
       window.__fake.db.logs.push({ id: 2000 + i, ts: new Date(Date.UTC(2026, 7, 1, 10, i)).toISOString(), user_name: i % 2 ? "vlad" : "vika", action: "rate", card_id: 1 + (i % 20), details: { title: `card ${i}`, score: 5 } });
     }
   });
   await openAsGuest(page);
+  const failNextPage = () => page.evaluate(() => window.__fake.failNext("GET", "logs"));
+  const more = page.locator("#logsMore");
+  const note = page.locator("#logsList .log-note");
+  await failNextPage();
   await goTo(page, "activity");
+  await expect(note).toHaveText("could not load the activity");
+  await expect(more).toHaveText("try again");
+  await more.click();
   await expect(lines(page)).toHaveCount(50);
-  await page.locator("#logsMore").click();
+
+  await failNextPage();
+  await more.click();
+  await expect(note).toHaveText("could not load more activity");
+  await expect(lines(page)).toHaveCount(50);
+  await expect(more).toHaveText("try again");
+  await more.click();
   await expect(lines(page)).toHaveCount(100);
-  await page.locator("#logsMore").click();
+  await more.click();
   await expect(lines(page)).toHaveCount(FIXTURES.logs.length + 60);
-  await expect(page.locator("#logsMore")).toHaveText("no more");
+  await expect(more).toHaveText("no more");
 });
 
 test("load more keeps timestamp ties and does not repeat rows from realtime", async ({ page }) => {
