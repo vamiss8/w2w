@@ -1,14 +1,14 @@
 // "what do we watch tonight?": one card at random from what the list shows.
 
-import { card, expect, openAsGuest, test } from "./site.js";
+import { card, expect, openAsGuest, signIn, test } from "./site.js";
 
 test.beforeEach(async ({ page }) => {
   // the same "random" every run: the first of whatever it may pick from
   await page.addInitScript(() => { Math.random = () => 0; });
-  await openAsGuest(page);
 });
 
 test("it picks from what the list shows, and never the same card twice in a row", async ({ page }) => {
+  await openAsGuest(page);
   await page.locator("#view-to-watch [data-tonight]").click();
   await expect(page.locator("#tonightDialog")).toBeVisible();
   await expect(page.locator("#tonightPick")).toHaveText("Severance");
@@ -19,6 +19,7 @@ test("it picks from what the list shows, and never the same card twice in a row"
 });
 
 test("the filters and the search say what it may pick from", async ({ page }) => {
+  await openAsGuest(page);
   await page.locator("#view-to-watch .filters-toggle").click();
   await page.locator('label[for="uw-progress-started"]').click();
   await page.locator("#view-to-watch [data-search]").fill("severance");
@@ -33,6 +34,7 @@ test("the filters and the search say what it may pick from", async ({ page }) =>
 });
 
 test("this one goes to the card in the list", async ({ page }) => {
+  await openAsGuest(page);
   await page.locator("#view-to-watch [data-tonight]").click();
   await page.locator("#tonightOk").click();
   await expect(page.locator("#tonightDialog")).toBeHidden();
@@ -40,7 +42,17 @@ test("this one goes to the card in the list", async ({ page }) => {
   await expect(card(page, 17)).toBeInViewport();
 });
 
+test("a started pick shows the same saved episode as the card for a member", async ({ page }) => {
+  await signIn(page, "vika");
+  await expect(card(page, 5).locator(".progress-now")).toHaveText("ep6");
+  await page.locator("#view-to-watch [data-search]").fill("twin peaks");
+  await page.locator("#view-to-watch [data-tonight]").click();
+  await expect(page.locator("#tonightPick")).toHaveText("Twin Peaks");
+  await expect(page.locator("#tonightMeta")).toContainText("resume at ep6");
+});
+
 test("with nothing to pick from, it says so", async ({ page }) => {
+  await openAsGuest(page);
   await page.locator("#view-to-watch [data-search]").fill("no such film");
   await page.locator("#view-to-watch [data-tonight]").click();
   await expect(page.locator("#tonightDialog")).toBeHidden();

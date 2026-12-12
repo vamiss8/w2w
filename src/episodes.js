@@ -61,6 +61,8 @@ export const spoken = ({ season, episode }) => (season ? `s${season} ep${episode
 const commentsFor = id => [getComment(id, "vlad"), getComment(id, "vika")];
 const firstEpisode = { season: null, episode: 1 };
 
+export const latestStoppingPoint = id => furthest(commentsFor(id));
+
 // the comment with the next episode written into it: today's entry moved on
 // when there is one, a new entry at the end when there is not
 export function withEpisode(comment, next, day, revision) {
@@ -80,7 +82,7 @@ export function nextAfter(latest) {
 
 // the line on a started card: our saved stopping point, and the button to move on
 export function progressLine(row) {
-  const latest = furthest(commentsFor(row.id));
+  const latest = latestStoppingPoint(row.id);
   const current = latest || firstEpisode;
 
   const box = document.createElement("div");
@@ -150,7 +152,7 @@ async function nextEpisode(button) {
   const row = id && getCard(id);
   if (!me || row?.state !== "started" || pending.has(id)) return;
 
-  const latest = furthest(commentsFor(id));
+  const latest = latestStoppingPoint(id);
   const current = latest || firstEpisode;
   const next = nextAfter(current);
   if (!Number.isSafeInteger(next.episode)) return;

@@ -6,8 +6,10 @@
 import { LIST_TO_WATCH, STATE_STARTED, STATUS_TEXT, normalizeStatusCode, stateOf, titleOf } from "./cards.js";
 import { formatISOForUI } from "./dates.js";
 import { closeDialog, openDialog } from "./dialogs.js";
+import { latestStoppingPoint, spoken } from "./episodes.js";
 import { visibleRows } from "./lists.js";
 import { toast } from "./toast.js";
+import { getActiveUser } from "./user.js";
 
 let picked = null;
 
@@ -23,11 +25,14 @@ function show(row) {
   picked = row;
   document.getElementById("tonightPick").textContent = titleOf(row);
 
-  const started = stateOf(row) === STATE_STARTED && row.start_date;
+  const started = stateOf(row) === STATE_STARTED;
+  const date = started && row.start_date ? `started on ${formatISOForUI(row.start_date)}` : "started";
+  const point = started && getActiveUser() ? latestStoppingPoint(row.id) : null;
   document.getElementById("tonightMeta").textContent = [
-    started ? `started on ${formatISOForUI(row.start_date)}` : "not started yet",
+    started ? date : "not started yet",
+    point ? `resume at ${spoken(point)}` : null,
     STATUS_TEXT[normalizeStatusCode(row.status)].replace(/\.$/, ""),
-  ].join(" · ");
+  ].filter(Boolean).join(" · ");
 }
 
 function offer() {
