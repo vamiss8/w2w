@@ -111,7 +111,7 @@ function describeSendError(error) {
   if (text.includes("429") || text.includes("rate") || text.includes("seconds")) {
     return "too many links in a row, try again in a minute";
   }
-  return "could not send a link to this address";
+  return "could not send a link to this address :(";
 }
 
 export function initializeAuth() {
