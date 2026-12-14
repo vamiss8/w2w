@@ -16,7 +16,7 @@ const LS_SECTION = "section";
 const listeners = [];
 let current = null;
 
-// called with the section on the way in, and with every change after that
+// called with the section on the way in and with every change after that
 export function onSectionChange(fn) {
   listeners.push(fn);
 }
