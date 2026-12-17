@@ -7,15 +7,20 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0; });
 });
 
-test("it picks from what the list shows, and never the same card twice in a row", async ({ page }) => {
+test("another one shows every eligible card before repeating", async ({ page }) => {
   await openAsGuest(page);
+  await page.locator("#view-to-watch .filters-toggle").click();
+  await page.locator('label[for="uw-progress-started"]').click();
+  await page.locator("#view-to-watch [data-filters-close]").click();
   await page.locator("#view-to-watch [data-tonight]").click();
   await expect(page.locator("#tonightDialog")).toBeVisible();
   await expect(page.locator("#tonightPick")).toHaveText("Severance");
   await expect(page.locator("#tonightMeta")).toHaveText("started on 10/02/2026 · new to both of us");
 
-  await page.locator("#tonightAgain").click();
-  await expect(page.locator("#tonightPick")).toHaveText("Avatar: The Last Airbender");
+  for (const title of ["Avatar: The Last Airbender", "Twin Peaks", "The Office", "Severance"]) {
+    await page.locator("#tonightAgain").click();
+    await expect(page.locator("#tonightPick")).toHaveText(title);
+  }
 });
 
 test("the filters and the search say what it may pick from", async ({ page }) => {

@@ -1,7 +1,7 @@
 // "what do we watch tonight?", answered by the site: one card at random from
 // the ones the list shows right now, so the filters and the search say what
-// it may pick from. "another one" never offers the same card twice in a row,
-// and "this one" goes to it in the list.
+// it may pick from. "another one" goes through the eligible cards before
+// repeating, and "this one" goes to the pick in the list.
 
 import { LIST_TO_WATCH, STATE_STARTED, STATUS_TEXT, normalizeStatusCode, stateOf, titleOf } from "./cards.js";
 import { formatISOForUI } from "./dates.js";
@@ -12,17 +12,23 @@ import { toast } from "./toast.js";
 import { getActiveUser } from "./user.js";
 
 let picked = null;
+const seen = new Set();
 
 function pick() {
   const rows = visibleRows(LIST_TO_WATCH);
   if (!rows.length) return null;
 
-  const others = rows.length > 1 && picked ? rows.filter(r => r.id !== picked.id) : rows;
-  return others[Math.floor(Math.random() * others.length)];
+  let choices = rows.filter(row => !seen.has(row.id));
+  if (!choices.length) {
+    seen.clear();
+    choices = rows.length > 1 ? rows.filter(row => row.id !== picked?.id) : rows;
+  }
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 
 function show(row) {
   picked = row;
+  seen.add(row.id);
   document.getElementById("tonightPick").textContent = titleOf(row);
 
   const started = stateOf(row) === STATE_STARTED;
