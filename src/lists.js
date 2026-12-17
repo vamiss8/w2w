@@ -227,23 +227,26 @@ function describeList(view, list, rows, shown) {
   const count = view.querySelector("[data-count]");
   const empty = view.querySelector("[data-empty]");
   const state = cardsLoadState();
+  const query = searchQuery();
   const activeFilters = CONTROLS.filter(control => control.list === list && chosen(control.name) !== "all").length;
 
   view.querySelector("[data-filter-label]").textContent = activeFilters ? `filters (${activeFilters})` : "filters";
   view.querySelector("[data-filters-clear]").disabled = activeFilters === 0;
 
   if (empty) {
+    const hiddenMatch = shown === 0 && query && activeFilters > 0 && rows.some(matchesSearch);
     empty.hidden = state === "loaded" && shown > 0;
     empty.textContent =
       state === "loading" ? "the cards are on their way..." :
       state === "failed" ? "could not reach the database. reload to try again" :
-      searchQuery() ? "no title like that here" :
+      hiddenMatch ? "matching titles are hidden by your filters" :
+      query ? "no title like that here" :
       rows.length ? "nothing here with these filters" : "nothing here yet";
   }
 
   if (!count || state !== "loaded") return;
 
-  if (searchQuery() || activeFilters) {
+  if (query || activeFilters) {
     count.textContent = `showing ${shown} of ${rows.length}`;
   } else if (list === LIST_WATCHED) {
     count.textContent = `${rows.length} watched together`;

@@ -59,6 +59,14 @@ test("the filters still apply to what the search finds", async ({ page }) => {
   await page.locator('label[for="w-status-11"]').click();
   await box(page, "watched").fill("a");
   await expect.poll(() => order(page, "watched")).toEqual([18, 2]);
+
+  await box(page, "watched").fill("amelie");
+  const empty = page.locator("#view-watched [data-empty]");
+  await expect(empty).toBeVisible();
+  await expect(empty).toHaveText("matching titles are hidden by your filters");
+
+  await box(page, "watched").fill("no such title");
+  await expect(empty).toHaveText("no title like that here");
 });
 
 test("saved filters are visible and can be cleared together without clearing the search", async ({ page }) => {
