@@ -41,8 +41,10 @@ The site: https://w2w-35k.pages.dev
   the editor can look up the right release through TMDB.
 - **Wishlists**, only for the two of us: a wish can be ticked off, edited, and
   carry as many links as it needs.
-- **Activity**: everything we did, a day at a time, the same thing done again
-  folded into one line.
+- **Activity** groups changes by day and folds repeated actions into one line.
+  Only the two of us can see who added, edited, moved, completed, reopened or
+  deleted a wish. The log keeps the title and wishlist owner as they were at
+  the time of each change. Links stay on the wish.
 - **Stats**: how many, month by month, our hearts, the ones we loved most and
   the ones we saw differently.
 
@@ -65,7 +67,7 @@ browser                                     supabase
 ```
 
 Who may do what is decided by the database, not by the page. A guest reads the
-cards and the activity. The two of us are the emails in `public.members`, and
+cards and public activity. The two of us are the emails in `public.members`, and
 only a session with one of them can change anything. Comments and wishlists
 are ours alone, and every log line is signed by the database with whoever
 wrote it.
@@ -229,8 +231,10 @@ License. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
   редактор умеет найти нужный релиз через TMDB.
 - **Вишлисты**, только для нас двоих: желание можно отметить сбывшимся,
   отредактировать и дать ему сколько угодно ссылок.
-- **Активность**: всё, что мы делали, по дням, а одно и то же действие подряд
-  свёрнуто в одну строку.
+- **Активность** группирует события по дням и сворачивает повторы в одну строку.
+  Только мы двое видим, кто добавил, изменил, перенёс или удалил желание,
+  отметил его сбывшимся или снял отметку. В журнале остаются название и
+  владелец списка на момент действия. Ссылки остаются в самом желании.
 - **Статистика**: сколько и по месяцам, наши сердечки, самое любимое и то, в
   чём мы разошлись.
 
@@ -252,7 +256,7 @@ magic link.
   src/user.js ─── magic link (auth/v1) ────►  сессия; app_user() говорит чья
 ```
 
-Кто что может, решает база, а не страница. Гость читает карточки и активность.
+Права доступа задаёт база. Гость видит карточки и публичную часть активности.
 Мы двое — это адреса в `public.members`, и что-то изменить может только сессия
 с одним из них. Комментарии и вишлисты только наши, а каждую строку журнала
 база подписывает тем, кто её написал.
