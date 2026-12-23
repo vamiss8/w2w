@@ -30,7 +30,7 @@ before(async () => {
 });
 
 describe("a guest", () => {
-  test("reads every card and the whole log", async () => {
+  test("reads every card and the public log", async () => {
     assert.equal(rowsOf(await guest("select * from public.cards")).length, cards.length);
     assert.equal(rowsOf(await guest("select * from public.logs")).length, logs.length);
   });
@@ -144,6 +144,36 @@ describe("the two of us", () => {
   test("add and delete wishes on either list", async () => {
     const [{ id }] = rowsOf(await vlad("insert into public.wishes (owner, title) values ('vika', 'from vlad') returning id"));
     assert.equal((await vika("delete from public.wishes where id = $1", [id])).count, 1);
+  });
+
+  test("wish activity follows actual changes, keeps the actor and stays private after deletion", async () => {
+    const [{ id }] = rowsOf(await vlad("insert into public.wishes (owner, title) values ('vika', 'a scarf') returning id"));
+    const change = async (who, patch) => rowsOf(await who(`update public.wishes set ${patch} where id = $1`, [id]));
+    await change(vika, "title = 'a red scarf'");
+    await change(vlad, "links = '{https://example.com/scarf}'");
+    await change(vlad, "title = title, links = links");
+    await change(vika, "owner = 'vlad'");
+    await change(vika, "done_at = now()");
+    await change(vlad, "done_at = now()");
+    await change(vlad, "done_at = null");
+    refused(await vlad("update public.wishes set owner = 'unknown' where id = $1", [id]));
+    rowsOf(await vika("delete from public.wishes where id = $1", [id]));
+    rowsOf(await vika("delete from public.wishes where id = $1", [id]));
+
+    const log = async who => rowsOf(await who(
+      "select user_name, action, card_id, details from public.logs where details->>'wish_id' = $1 order by id", [String(id)]
+    ));
+    const entries = await log(vlad);
+    assert.deepEqual(entries.map(r => [r.user_name, r.action]), [
+      ["vlad", "wish_added"], ["vika", "wish_edited"], ["vlad", "wish_edited"],
+      ["vika", "wish_moved"], ["vika", "wish_completed"], ["vlad", "wish_reopened"], ["vika", "wish_deleted"],
+    ]);
+    assert.deepEqual(entries[0].details, { wish_id: id, title: "a scarf", owner: "vika" });
+    assert.deepEqual(entries.at(-1).details, { wish_id: id, title: "a red scarf", owner: "vlad" });
+    assert.ok(entries.every(r => r.card_id === null && !("links" in r.details)));
+    assert.deepEqual(await log(vika), entries);
+    assert.deepEqual(await log(guest), []);
+    assert.deepEqual(await log(stranger), []);
   });
 
   test("edit a wish, links and all", async () => {
