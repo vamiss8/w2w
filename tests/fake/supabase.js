@@ -23,7 +23,7 @@
     wishes: ["id", "owner", "title", "added_at", "links", "done_at", "done_by", "updated_at"],
     comments: ["card_id", "author", "body", "updated_at"],
   };
-  const PUBLIC = new Set(["cards", "logs"]);
+  const isPublic = (table, row) => table === "cards" || (table === "logs" && !row.action.startsWith("wish_"));
 
   // timestamps written by the fake come from a clock of their own, so a run
   // never depends on when it happens
@@ -138,7 +138,7 @@
   function broadcast(table, type, record, oldRecord) {
     for (const s of sockets) {
       for (const [topic, ch] of Object.entries(s.channels)) {
-        if (!PUBLIC.has(table) && type !== "DELETE" && !memberOf(ch.token)) continue;
+        if (type !== "DELETE" && !isPublic(table, record) && !memberOf(ch.token)) continue;
         const ids = ch.bindings
           .filter(b => b.schema === "public" && b.table === table && (b.event === "*" || b.event === type))
           .map(b => b.id);
@@ -156,6 +156,11 @@
   }
 
   const keyOf = (table, r) => (table === "comments" ? { card_id: r.card_id, author: r.author } : { id: r.id });
+
+  function logWish(member, wish, action) {
+    const details = { wish_id: wish.id, title: wish.title, owner: wish.owner };
+    window.__fake.insert("logs", { ts: tick(), user_name: member, action, card_id: null, details });
+  }
 
   // --- postgrest ----------------------------------------------------------------
 
@@ -224,7 +229,7 @@
     if (table === "rpc/schema_version") {
       // a test can play a database from before 004, which had no such
       // function, or one a migration ahead of the page
-      const version = window.__W2W_SCHEMA_VERSION__ ?? 5;
+      const version = window.__W2W_SCHEMA_VERSION__ ?? 6;
       return version ? json(200, version) : json(404, { code: "PGRST202", message: "Could not find the function public.schema_version without parameters in the schema cache" });
     }
 
@@ -238,9 +243,9 @@
     const filters = filtersOf(params);
 
     if (method === "GET") {
-      if (!PUBLIC.has(table) && !member) return respond(200, [], accept);
       const orGroups = orGroupsOf(params.get("or"));
-      let out = rows.filter(r => matches(r, filters) && (!orGroups.length || orGroups.some(group => matches(r, group))));
+      let out = rows.filter(r => member || isPublic(table, r))
+        .filter(r => matches(r, filters) && (!orGroups.length || orGroups.some(group => matches(r, group))));
       const order = params.get("order");
       if (order) {
         const keys = order.split(",").map(key => key.split("."));
@@ -288,6 +293,7 @@
           const now = tick();
           Object.assign(row, { links: values.links ?? [], added_at: now, updated_at: now, done_at: values.done_at ?? null });
           row.done_by = row.done_at ? member : null;
+          logWish(member, row, "wish_added");
         }
         rows.push(row);
         broadcast(table, "INSERT", { ...row }, null);
@@ -302,7 +308,7 @@
       if (table === "logs") return json(403, { code: "42501", message: "permission denied for table logs" });
       const hit = member ? rows.filter(r => matches(r, filters) && (table !== "comments" || r.author === member)) : [];
       hit.forEach(r => {
-        const before = { done_at: r.done_at, done_by: r.done_by };
+        const before = { ...r };
         Object.assign(r, body);
         if (table === "cards" || table === "comments" || table === "wishes") r.updated_at = tick();
         // what trg_wishes_stamp_done does: the name comes from the session,
@@ -311,6 +317,9 @@
           if (!r.done_at) r.done_by = null;
           else if (!before.done_at) r.done_by = member;
           else r.done_by = before.done_by;
+          if (r.owner !== before.owner) logWish(member, r, "wish_moved");
+          else if (r.title !== before.title || JSON.stringify(r.links) !== JSON.stringify(before.links)) logWish(member, r, "wish_edited");
+          if (!!r.done_at !== !!before.done_at) logWish(member, r, r.done_at ? "wish_completed" : "wish_reopened");
         }
         broadcast(table, "UPDATE", { ...r }, {});
       });
@@ -329,6 +338,7 @@
         orphaned.forEach(c => broadcast("comments", "DELETE", null, keyOf("comments", c)));
         db.logs.forEach(l => { if (gone.has(l.card_id)) l.card_id = null; });
       }
+      if (table === "wishes") hit.forEach(r => logWish(member, r, "wish_deleted"));
       hit.forEach(r => broadcast(table, "DELETE", null, keyOf(table, r)));
       return respond(200, wantsRows ? hit.map(r => project(r, select)) : null, accept);
     }

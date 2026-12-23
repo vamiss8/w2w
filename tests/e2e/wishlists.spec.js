@@ -68,6 +68,46 @@ test("a tick the database refuses is taken back", async ({ page }) => {
   await wish(column(page, "vlad"), "thermos").locator(".wish-check").click();
   await expect(wish(column(page, "vlad"), "thermos")).toBeVisible();
   await expect(wish(column(page, "vlad"), "thermos").locator(".wish-check")).toHaveAttribute("aria-pressed", "false");
+  expect((await db(page, "logs")).some(r => r.action === "wish_completed")).toBe(false);
+});
+
+test("activity keeps the wish, its owner and who changed it until sign-out", async ({ page }) => {
+  await page.locator('.add-wish-btn[data-owner="vika"]').click();
+  await page.locator("#wishTitle").fill("a scarf");
+  await page.locator("#wishSave").click();
+  await wish(column(page, "vika"), "a scarf").locator(".wish-edit").click();
+  await page.locator("#wishTitle").fill("a blue scarf");
+  await page.locator("#wishSave").click();
+
+  const entries = page.locator("#logsList .log-text").filter({ hasText: "scarf" });
+  await goTo(page, "activity");
+  await expect(entries).toHaveText([
+    "Vlad edited a blue scarf on Vika's wishlist",
+    "Vlad added a scarf to Vika's wishlist",
+  ]);
+
+  // once the log has loaded, later changes arrive over realtime
+  await goTo(page, "wishlists");
+  const scarf = wish(column(page, "vika"), "a blue scarf");
+  await scarf.locator(".wish-check").click();
+  await done(page, "vika").locator("summary").click();
+  await wish(done(page, "vika"), "a blue scarf").locator(".wish-check").click();
+  await scarf.locator(".wish-delete").click();
+  await page.locator("#confirmOk").click();
+  await goTo(page, "activity");
+  await expect(entries).toHaveCount(5);
+  await expect(entries).toContainText([
+    "Vlad deleted a blue scarf from Vika's wishlist",
+    "Vlad reopened a blue scarf on Vika's wishlist",
+    "Vlad marked a blue scarf as done on Vika's wishlist",
+  ]);
+
+  await page.locator("#userToggle").click();
+  await page.locator("#authSignOut").click();
+  await expect(page.locator("#userToggle")).toHaveText("sign in");
+  await expect(page.locator("#logsMore")).toHaveText("no more");
+  await expect(entries).toHaveCount(0);
+  await expect(page.locator("#logsList")).toContainText("signed in");
 });
 
 test("a done list stays open or folded across visits", async ({ page }) => {
@@ -151,6 +191,8 @@ test.describe("the wish form", () => {
     await expect(wish(column(page, "vika"), "worn on the right").locator("a.wish-link")).toHaveText(["example.org ↗"]);
     const patch = (await requests(page)).find(r => r.method === "PATCH" && r.table === "wishes");
     expect(patch.body).toEqual({ owner: "vika", title: "a stylish smart watch, worn on the right", links: ["https://example.org/better-watch"] });
+    await goTo(page, "activity");
+    await expect(page.locator("#logsList .log-text").first()).toHaveText("Vlad moved a stylish smart watch, worn on the right to Vika's wishlist");
   });
 
   test("keeps a done wish done through an edit", async ({ page }) => {
