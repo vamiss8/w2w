@@ -13,6 +13,7 @@ import { STATE_STARTED, STATE_WATCHED, STATUS_TEXT, normalizeStatusCode } from "
 import { formatISOForUI } from "./dates.js";
 import { remoteFetchLogs } from "./db.js";
 import { onSectionChange } from "./router.js";
+import { getActiveUser } from "./user.js";
 
 const LIST_ID = "logsList";
 const MORE_ID = "logsMore";
@@ -60,6 +61,10 @@ function userSpan(user) {
 
 const titleEm = text => el("em", "log-title", text || "unknown title");
 
+function wishlist(owner) {
+  return OWNERS.includes(owner) ? `${owner[0].toUpperCase() + owner.slice(1)}'s wishlist` : "the wishlist";
+}
+
 // a change of watch dates in words
 function describeWatchDates(state, startIso, endIso) {
   const s = String(startIso || "").trim();
@@ -84,6 +89,24 @@ function describe(entry) {
   switch (entry.action) {
     case "login":
       say(" signed in.");
+      break;
+    case "wish_added":
+      say(" added ", titleEm(title), ` to ${wishlist(d.owner)}`);
+      break;
+    case "wish_edited":
+      say(" edited ", titleEm(title), ` on ${wishlist(d.owner)}`);
+      break;
+    case "wish_moved":
+      say(" moved ", titleEm(title), ` to ${wishlist(d.owner)}`);
+      break;
+    case "wish_completed":
+      say(" marked ", titleEm(title), ` as done on ${wishlist(d.owner)}`);
+      break;
+    case "wish_reopened":
+      say(" reopened ", titleEm(title), ` on ${wishlist(d.owner)}`);
+      break;
+    case "wish_deleted":
+      say(" deleted ", titleEm(title), ` from ${wishlist(d.owner)}`);
       break;
     case "rate":
       say(" rated ", titleEm(title), " ", el("span", `log-score ${OWNERS.includes(user) ? user : ""}`, `${d.score ?? "—"}/10`), " hearts!");
@@ -159,6 +182,7 @@ function dayTitle(date) {
 const sameThing = (a, b) =>
   a.user_name === b.user_name &&
   a.action === b.action &&
+  a.details?.wish_id === b.details?.wish_id &&
   (a.card_id ?? null) === (b.card_id ?? null) &&
   (a.card_id != null || a.details?.title === b.details?.title);
 
@@ -288,6 +312,8 @@ export function reloadActivity() {
 // a line written somewhere, just now
 export function addLiveLogEntry(row) {
   if (!loaded || entries.has(String(row.id))) return;
+  // a message from the old session can still arrive just after sign-out
+  if (row.action.startsWith("wish_") && !getActiveUser()) return;
 
   const filter = who();
   if (filter !== "all" && row.user_name !== filter) return;

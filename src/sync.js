@@ -64,6 +64,8 @@ let again = false;
 // also run when someone signs in or out, since what a member may read and a
 // guest may not changes with it
 export function resyncFromRemote({ activity = true } = {}) {
+  // sign-out must clear private activity even during a pull of the cards
+  if (activity) reloadActivity();
   if (pulling) {
     again = true;
     return pulling;
@@ -77,7 +79,6 @@ export function resyncFromRemote({ activity = true } = {}) {
     pulling = null;
   })();
 
-  if (activity) reloadActivity();
   return pulling;
 }
 
