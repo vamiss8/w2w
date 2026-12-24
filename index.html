@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#05050a" />
-  <title>W2W</title>
+  <title>w2w</title>
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
 
   <!-- four families, and only the weights the stylesheet asks for: the
@@ -16,6 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@400;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="wrapped.css" />
+  <link rel="stylesheet" href="playlist.css" />
 
   <!-- both run once the whole page is parsed, in this order: defer on the
        first, and a module is deferred without asking.
@@ -44,6 +46,10 @@
     <div class="brand">
       <h1 class="title">what to watch on a date?</h1>
       <p class="subtitle">vika &amp; vlad</p>
+      <div class="music-strip">
+        <button id="musicStart" type="button" aria-label="play music" hidden>▶</button>
+        <button class="music-open" data-music type="button" aria-label="christmas playlist"><span aria-hidden="true">♫</span> christmas playlist</button>
+      </div>
     </div>
 
     <div class="corner">
@@ -326,6 +332,7 @@
         <p class="view-count">worked out from the cards</p>
       </div>
 
+      <button id="wrappedReplay" class="members-only" type="button" hidden>✦ &nbsp; our w2w wrapped · 2026 &nbsp; →</button>
       <div class="stats" id="stats"></div>
     </section>
 
@@ -343,6 +350,62 @@
 
   <!-- what did not go as asked, said for a few seconds. src/toast.js -->
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <aside class="members-only" id="wrappedInvite" aria-label="christmas gift" aria-live="polite" hidden>
+    <button type="button" id="wrappedOpen">
+      <span class="wrap-label">w2w wrapped · 2026</span>
+      <strong>merry christmas, my love.</strong>
+      <span>open your gift &nbsp; →</span>
+    </button>
+    <button type="button" id="wrappedDismiss" aria-label="dismiss christmas gift">×</button>
+  </aside>
+
+  <dialog class="dialog" id="wrappedDialog" aria-label="our w2w wrapped 2026">
+    <div id="wrappedPlayer">
+      <div id="wrappedProgress" aria-hidden="true"></div>
+      <div class="wrap-tools">
+        <span class="wrap-label">w2w &nbsp; / &nbsp; wrapped &nbsp; ’26</span>
+        <button type="button" data-music aria-label="christmas playlist">♫</button>
+        <button type="button" id="wrappedPause" aria-label="pause">⏸</button>
+        <button type="button" data-close aria-label="close wrapped">×</button>
+      </div>
+      <div id="wrappedStage" aria-live="polite" aria-atomic="true"></div>
+      <div class="wrap-snow" aria-hidden="true"></div>
+      <div class="wrap-controls">
+        <button type="button" id="wrappedBack" aria-label="previous slide">←</button>
+        <span id="wrappedPosition" class="wrap-label"></span>
+        <button type="button" id="wrappedNext" aria-label="next slide">→</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="musicDialog" aria-labelledby="musicTitle" data-light-dismiss>
+    <div class="dialog-body">
+      <button type="button" class="music-close" data-close aria-label="close playlist">×</button>
+      <div class="record" aria-hidden="true"></div>
+      <h2 id="musicTitle">christmas playlist</h2>
+      <p id="musicTrack" aria-live="polite"></p>
+      <audio id="musicAudio" preload="none"></audio>
+      <div class="music-time">
+        <span id="musicElapsed">0:00</span>
+        <input id="musicSeek" type="range" min="0" max="0" value="0" step="0.1" aria-label="seek" />
+        <span id="musicLength">0:00</span>
+      </div>
+      <div class="music-buttons">
+        <button type="button" id="musicStop" aria-label="stop" title="stop">■</button>
+        <button type="button" id="musicPrevious" aria-label="previous track" title="previous track">◀◀</button>
+        <button type="button" id="musicPlay" aria-label="play">▶</button>
+        <button type="button" id="musicNext" aria-label="next track" title="next track">▶▶</button>
+        <button type="button" id="musicMute" aria-label="mute">mute</button>
+      </div>
+      <label class="music-volume">volume <input id="musicVolume" type="range" min="0" max="1" value="0.4" step="0.01" /></label>
+      <ol id="musicQueue"></ol>
+      <p role="status" id="musicStatus"></p>
+      <input id="musicFiles" type="file" accept="audio/*" multiple hidden />
+      <button id="musicAdd" type="button">+ add songs</button>
+      <p class="music-hint">your files stay in this browser</p>
+    </div>
+  </dialog>
 
   <!-- SIGN IN. a guest can read everything but the comments and the
        wishlists, so it opens only when asked for. src/user.js switches it

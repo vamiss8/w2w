@@ -13,6 +13,7 @@ import { initializeEpisodes } from "./episodes.js";
 import { initializeGift } from "./gift.js";
 import { initializeHints } from "./hints.js";
 import { initializeLists } from "./lists.js";
+import { initializePlaylist } from "./playlist.js";
 import { initializeRatingEditing } from "./ratings.js";
 import { initializeRouter } from "./router.js";
 import { initializeSearch } from "./search.js";
@@ -24,10 +25,12 @@ import { initializeTooltipAutoFlip } from "./tooltips.js";
 import { initializeAuth, onUserChange, whenIdentityKnown } from "./user.js";
 import { initializeVersionCheck } from "./version.js";
 import { initializeWishlists } from "./wishlists.js";
+import { initializeWrapped } from "./wrapped.js";
 
 startStarfield();
 
 initializeDialogs();
+const playlist = initializePlaylist();
 initializeAuth();
 initializeVersionCheck();
 initializeLists();
@@ -42,6 +45,7 @@ initializeRatingEditing();
 initializeTooltipAutoFlip();
 initializeHints();
 initializeWishlists();
+initializeWrapped(playlist);
 initializeGift();
 initializeRouter();
 
