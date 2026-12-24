@@ -1,0 +1,153 @@
+.music-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto 0;
+  gap: 6px;
+}
+.music-strip button, #musicDialog button {
+  border: 0;
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+.music-strip .music-open, #musicDialog #musicAdd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 15px;
+  border: 1px solid #ffc37a45;
+  border-radius: 30px;
+  background: linear-gradient(120deg, #77264150, #371d4155);
+  color: #ffe2ab;
+  font: 600 12px var(--font-body);
+}
+.music-open span { font-size: 17px; }
+.music-strip #musicStart {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: #301429;
+  background: #ffe2ab;
+}
+.music-strip button:hover, #musicDialog button:hover { filter: brightness(1.25); }
+[data-music].playing { text-shadow: 0 0 14px #ffae5d; }
+#wrappedDialog [data-music] { color: #ffda92; font-size: 21px; }
+#musicDialog {
+  width: min(415px, calc(100vw - 20px));
+  border-color: #f7bc8855;
+  color: #ffedd5;
+  background: radial-gradient(ellipse at 50% 0, #83334a, #321932 40%, #131329 83%);
+  text-align: center;
+}
+#musicDialog .dialog-body { padding: 22px; }
+#musicDialog .music-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 42px;
+  height: 42px;
+  font-size: 26px;
+}
+.record {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  width: clamp(68px, 13dvh, 105px);
+  aspect-ratio: 1;
+  background:
+    repeating-radial-gradient(circle, transparent 0 2px, #fff1 2px 3px),
+    conic-gradient(from 25deg, #090819, #55425e 15%, #0c0b21 30% 50%, #57405a 65%, #0c0b21 80%);
+  box-shadow: 0 5px 20px #0007, 0 0 0 1px #ffdfc655;
+  border-radius: 50%;
+}
+.record::after {
+  content: "♥";
+  display: grid;
+  place-items: center;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ad3444;
+  color: #ffdd90;
+  box-shadow: 0 0 0 2px #ffcd7c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #musicDialog[open].playing .record { animation: vinyl-spin 7s linear infinite; }
+}
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+#musicTitle { font: italic 32px/1.1 Georgia, serif; letter-spacing: -.04em; }
+#musicTrack { color: #ffcf96; font-size: 14px; margin: 9px 0 12px; overflow-wrap: anywhere; }
+.music-time, .music-volume, .music-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 12px var(--font-mono);
+}
+.music-time input, .music-volume input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  accent-color: #ffc98c;
+  cursor: pointer;
+}
+.music-volume { justify-content: center; color: #e6cadb; }
+.music-volume input { max-width: 96px; }
+#musicDialog .music-buttons button {
+  min-height: 44px;
+  flex: 1;
+  font: 600 14px var(--font-body);
+}
+#musicDialog .music-buttons #musicPlay {
+  border-radius: 50%;
+  flex: 0 0 50px;
+  height: 50px;
+  color: #381b2a;
+  background: #ffdfac;
+  font-size: 19px;
+  margin: 8px 0;
+}
+#musicDialog .music-buttons #musicMute { font-size: 11px; }
+#musicQueue {
+  list-style: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(26dvh, 230px);
+  padding: 0;
+  margin: 14px 0;
+  counter-reset: song;
+  scrollbar-width: thin;
+  scrollbar-color: #ffdeb555 transparent;
+}
+#musicQueue li { counter-increment: song; }
+#musicQueue li button {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  text-align: left;
+  border-radius: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#musicQueue button::before {
+  content: counter(song, decimal-leading-zero);
+  grid-row: span 2;
+  font: 12px var(--font-mono);
+  opacity: .7;
+}
+#musicQueue button span { font-size: 12px; opacity: .68; }
+#musicQueue button:hover { background: #fff1; }
+#musicQueue button[aria-current="true"] { background: #ffc36b22; color: #ffdaa5; }
+#musicStatus:not(:empty) { font-size: 13px; margin: 10px 0; color: #ffbdaf; }
+.music-hint { font-size: 11px; opacity: .72; margin-top: 6px; }
+@media (max-height: 610px) {
+  .record { display: none; }
+  #musicTitle { font-size: 25px; }
+  #musicDialog .dialog-body { padding: 18px 12px 12px; }
+}
