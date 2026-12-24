@@ -2,3 +2,4 @@
 # THIRD_PARTY.md names. git would otherwise turn its line endings into crlf
 # on a windows checkout
 vendor/** -text
+music/*.mp3 binary
