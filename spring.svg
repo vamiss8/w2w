@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244">
+  <defs>
+    <linearGradient id="sky" x2=".22" y2="1">
+      <stop stop-color="#629ace"/><stop offset=".52" stop-color="#fff5df"/><stop offset="1" stop-color="#ed97b2"/>
+    </linearGradient>
+    <pattern id="keys" width="126" height="72" patternUnits="userSpaceOnUse">
+      <path fill="#fff3e1" d="M0 0h126v72H0z"/>
+      <path stroke="#995685" d="M0 0v72M18 0v72M36 0v72M54 0v72M72 0v72M90 0v72M108 0v72"/>
+      <path stroke="#362547" stroke-width="10" d="M18 0v43M36 0v43M72 0v43M90 0v43M108 0v43"/>
+    </pattern>
+    <g id="bloom">
+      <path fill="#f885a7" d="M0 0q-20-10-29-1t-11 25q-23-1-17 13 1 11 26 9 2 15 26 9t26-18q20 13 30-11t-14-18Q32-17 0 0Z"/>
+      <path fill="#ffc4cc" d="M-19 4q-18-9-24 6t13 20q4-11 12-8t20 4q30-25-3-27zm25 33q-18-9-26 3t21 10zm13-27q12-23 27-9t-6 24z"/>
+      <path fill="#ffe2df" d="M-37 13q10-8 12 0l-6 7zm20-6q10-4 9 3l-5 2zm38 11 1-10 8 5-1 6zM5 32l3-7 10 5-7 6z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v244H0z"/>
+  <circle cx="377" cy="97" r="41" fill="#fffce7"/>
+  <path fill="#9996bf" d="M0 148l159-43 95 26 32-19 129 33 138-63 87 30v63H0z"/>
+  <path fill="#7978a6" d="M0 122l125 25 86-27 188 52 241-77v111H0z"/>
+  <path stroke="#45233c" stroke-width="10" fill="none" d="M-10 123L143 55l78-80M95 75l5-90m38 74 119-24 80-50m303 98L519 6"/>
+  <use href="#bloom" transform="translate(40 43) scale(1.7)"/>
+  <use href="#bloom" x="125" y="12"/><use href="#bloom" x="170" y="-10"/>
+  <use href="#bloom" x="210" y="34"/><use href="#bloom" x="247" y="2"/>
+  <use href="#bloom" x="292" y="-12"/><use href="#bloom" x="342" y="-25"/>
+  <use href="#bloom" x="531" y="-6"/><use href="#bloom" x="591" y="24"/>
+  <use href="#bloom" x="637" y="70"/>
+  <g transform="translate(-12 196) rotate(-5) skewX(-20)">
+    <path d="M0-6h694v90H0z" fill="#442443"/>
+    <path d="M0 0h694v72H0z" fill="url(#keys)"/>
+  </g>
+  <path fill="#ff8ba8" d="M386 183q-9-9-21 8 17 4 21-8zm-79-96q-15-9-18 11 14-1 18-11zm-208 89q7 13 20 7-13-14-20-7zm159 26q6-6 15 5-16 7-15-5zm224-136q-17 1-12 15 16-5 12-15z"/>
+</svg>
