@@ -19,6 +19,7 @@ export const FIXTURES = {
 };
 
 const TYPES = {
+  ".mp3": "audio/mpeg",
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json",
 };
@@ -71,8 +72,11 @@ async function serve(route) {
 }
 
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  withMusic: [false, { option: true }],
+  page: async ({ page, withMusic }, use) => {
     await page.route("**/*", serve);
+    // Keep the full playlist out of unrelated traces.
+    if (!withMusic) await page.route("**/music/*.mp3", route => route.abort());
     await page.addInitScript(fixtures => { window.__W2W_FIXTURES__ = fixtures; }, FIXTURES);
     await page.addInitScript({ path: path.join(ROOT, "tests/fake/supabase.js") });
 
