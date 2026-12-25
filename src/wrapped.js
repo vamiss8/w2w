@@ -63,6 +63,7 @@ export function initializeWrapped(playlist) {
   function offer() {
     const ready = getActiveUser() && cardsLoaded();
     field("Replay").hidden = !ready;
+    field("Start").hidden = !ready;
     invite.hidden = !ready || !!localStorage.getItem(seenKey());
   }
 
@@ -132,6 +133,7 @@ export function initializeWrapped(playlist) {
 
   field("Open").addEventListener("click", open);
   field("Replay").addEventListener("click", open);
+  field("Start").addEventListener("click", open);
   field("Dismiss").addEventListener("click", dismiss);
   next.addEventListener("click", () => {
     if (index === slides.length - 1) playlist.startWrapped();
