@@ -24,6 +24,12 @@ test("only members get the invitation, with a replay after dismissing it", async
   await expect(stage(page)).toContainText("merry christmas,");
   await page.keyboard.press("Escape");
   await expect(page.locator("#wrappedDialog")).toBeHidden();
+  await goTo(page, "to-watch");
+  await page.reload();
+  await expect(page.locator("#wrappedInvite")).toBeHidden();
+  await page.locator("#wrappedStart").click();
+  await expect(stage(page)).toContainText("merry christmas,");
+  await page.keyboard.press("Escape");
   await page.locator("#userToggle").click();
   await page.locator("#authSignOut").click();
   await expect(page.locator("#wrappedReplay")).toBeHidden();
