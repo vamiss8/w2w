@@ -17,7 +17,7 @@ test("the playlist is cached, starts with caramelldansen and switches to let it 
   await page.reload();
   await expect(page.locator("#musicTrack")).toContainText("caramelldansen");
   await expect.poll(() => audio.evaluate(a => a.src)).toMatch(/^blob:/);
-  await page.locator("#wrappedOpen").click();
+  await page.locator("#wrappedStart").click();
   await expect(page.locator("#musicTrack")).toContainText("let it snow");
   await expect.poll(() => audio.evaluate(a => a.currentTime)).toBeGreaterThan(0);
   await page.locator("#wrappedDialog [data-music]").click();
@@ -56,6 +56,6 @@ test("a blocked autoplay offers a single click to start the first song", async (
   await page.locator("#musicStart").click();
   await expect(page.locator("#musicStart")).toBeHidden();
   await expect.poll(() => page.locator("audio").evaluate(a => a.currentTime)).toBeGreaterThan(0);
-  await page.locator(".music-open").click();
+  await page.getByRole("button", { name: "christmas playlist" }).click();
   await expect(page.locator("#musicTrack")).toContainText("caramelldansen");
 });

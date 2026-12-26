@@ -7,20 +7,16 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-25T00:01:00+03:00"));
 });
 
-test("only members get the invitation, with a replay after dismissing it", async ({ page }) => {
+test("members open wrapped only from the header, even on a fresh device", async ({ page }) => {
   await openAsGuest(page);
-  await expect(page.locator("#wrappedInvite")).toBeHidden();
-  await goTo(page, "stats");
-  await expect(page.locator("#wrappedReplay")).toBeHidden();
-
+  await expect(page.locator("#wrappedStart")).toBeHidden();
   await page.goto("about:blank");
   await signIn(page, "vika");
-  await expect(page.locator("#wrappedInvite .wrap-label")).toHaveText("w2w wrapped · 2026");
-  await page.locator("#wrappedDismiss").click();
-  await page.reload();
-  await expect(page.locator("#wrappedReplay")).toBeVisible();
-  await expect(page.locator("#wrappedInvite")).toBeHidden();
-  await page.locator("#wrappedReplay").click();
+  await expect(page.locator("#wrappedInvite")).toHaveCount(0);
+  await expect(page.locator("#wrappedDialog")).toBeHidden();
+  await goTo(page, "stats");
+  await expect(page.locator("#wrappedReplay")).toHaveCount(0);
+  await page.locator("#wrappedStart").click();
   await expect(stage(page)).toContainText("merry christmas,");
   await page.keyboard.press("Escape");
   await expect(page.locator("#wrappedDialog")).toBeHidden();
@@ -32,10 +28,10 @@ test("only members get the invitation, with a replay after dismissing it", async
   await page.keyboard.press("Escape");
   await page.locator("#userToggle").click();
   await page.locator("#authSignOut").click();
-  await expect(page.locator("#wrappedReplay")).toBeHidden();
+  await expect(page.locator("#wrappedStart")).toBeHidden();
   await page.goto("about:blank");
   await signIn(page, "vlad");
-  await expect(page.locator("#wrappedInvite")).toBeVisible();
+  await expect(page.locator("#wrappedStart")).toBeVisible();
 });
 
 test("the Christmas story counts finishes by day and keeps long rankings aligned", async ({ page }) => {
@@ -49,7 +45,7 @@ test("the Christmas story counts finishes by day and keeps long rankings aligned
     Object.assign(cards.find(c => c.id === 3), { state: "watched", end_date: "2026-12-31" });
   });
   await signIn(page, "vika");
-  await page.locator("#wrappedOpen").click();
+  await page.locator("#wrappedStart").click();
   await expect(page.locator("#wrappedPause")).toHaveAccessibleName("play");
   const story = stage(page);
   await expect(story.locator(".wrap-label")).toHaveText("vika & vlad ✦ christmas 2026");
@@ -111,7 +107,7 @@ test("the Christmas story counts finishes by day and keeps long rankings aligned
 test("slides move in both directions even with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "vika");
-  await page.locator("#wrappedOpen").click();
+  await page.locator("#wrappedStart").click();
   // Inspect the middle of the transition before the outgoing slide is removed.
   const halfway = () => page.evaluate(() => {
     const scene = document.querySelector("#wrappedStage .wrap-scene:not([inert])");
@@ -135,7 +131,7 @@ test("slides move in both directions even with reduced motion", async ({ page })
 test("the story advances, pauses and goes back without changing the saved year", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-02T18:00:00+03:00") });
   await signIn(page, "vlad");
-  await page.locator("#wrappedOpen").click();
+  await page.locator("#wrappedStart").click();
   await page.clock.fastForward(10000);
   await expect(stage(page)).toContainText("months together");
   await page.keyboard.press("Space");
