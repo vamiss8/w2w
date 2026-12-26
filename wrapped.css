@@ -1,5 +1,5 @@
 /* A Christmas screening for two. */
-#wrappedInvite, #wrappedReplay, #wrappedDialog {
+#wrappedDialog {
   text-transform: lowercase;
   --paper: #fff1d7;
   --spot: #ffd692;
@@ -7,67 +7,13 @@
   color: var(--paper);
 }
 
-#wrappedReplay {
-  display: block;
-  margin: 0 auto 24px;
-  padding: 14px 22px;
-  border-radius: 40px;
-  border: 1px solid #ffc88377;
-  background: linear-gradient(110deg, #772641, #371d41);
-  font-size: .88rem;
-}
-
-#wrappedInvite {
-  position: fixed;
-  z-index: 45;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  left: 18px;
-  width: min(390px, calc(100vw - 110px));
-  border: 1px solid #ffdc988c;
-  border-radius: 17px;
-  overflow: hidden;
-  background: #171735 url("cinema.svg") -29px bottom / 171px auto no-repeat;
-  box-shadow: 0 16px 70px #080212cc, 0 0 36px #fc749024;
-  animation: wrap-rise .85s var(--ease-out) both;
-}
-
-#wrappedInvite button, #wrappedDialog button {
+#wrappedDialog button {
   border: 0;
   background: transparent;
   cursor: pointer;
   color: inherit;
   padding: 0;
 }
-
-#wrappedInvite #wrappedOpen {
-  width: 100%;
-  display: grid;
-  padding: 19px 25px 18px 150px;
-  gap: 7px;
-  text-align: left;
-}
-
-#wrappedOpen strong {
-  font: italic 24px/1.03 var(--display);
-}
-
-#wrappedOpen span:last-child {
-  font-size: 13px;
-  color: var(--spot);
-}
-
-#wrappedInvite #wrappedDismiss {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 36px;
-  height: 36px;
-  font: 22px var(--font-body);
-}
-
-#wrappedInvite button:focus-visible { outline-offset: -4px; }
-#wrappedInvite:hover, #wrappedReplay:hover { border-color: var(--spot); }
-body:has(dialog[open]) #wrappedInvite { visibility: hidden; }
 
 #wrappedDialog {
   width: min(530px, 100vw);
@@ -495,14 +441,6 @@ body:has(dialog[open]) #wrappedInvite { visibility: hidden; }
 
 @media (max-width: 540px) {
   #wrappedDialog { height: 100dvh; border: 0; border-radius: 0; }
-  #wrappedInvite {
-    left: 10px;
-    bottom: 88px;
-    width: calc(100vw - 20px);
-    background-size: 145px auto;
-  }
-  #wrappedInvite #wrappedOpen { padding-left: 122px; }
-  #wrappedOpen strong { font-size: 21px; }
   .wrap-label { font-size: 10px; }
 }
 
@@ -530,5 +468,5 @@ body:has(dialog[open]) #wrappedInvite { visibility: hidden; }
 #wrappedDialog.wrap-still .wrap-scene::before { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  #wrappedInvite, #wrappedDialog, #wrappedDialog *, #wrappedDialog *::before { animation: none; }
+  #wrappedDialog, #wrappedDialog *, #wrappedDialog *::before { animation: none; }
 }

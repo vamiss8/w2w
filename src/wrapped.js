@@ -2,11 +2,10 @@ import { openDialog } from "./dialogs.js";
 import { cardsLoaded, onStoreChange } from "./store.js";
 import { getActiveUser, onUserChange } from "./user.js";
 import { wrappedScenes } from "./wrapped-scenes.js";
-import { wrappedYear, YEAR } from "./wrapped-year.js";
+import { wrappedYear } from "./wrapped-year.js";
 
 const field = name => document.getElementById("wrapped" + name);
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const seenKey = () => "wrapped-" + YEAR + "-" + getActiveUser();
 const DURATION = 9500;
 
 function changeScene(stage, scene, backwards) {
@@ -45,7 +44,6 @@ function changeScene(stage, scene, backwards) {
 }
 
 export function initializeWrapped(playlist) {
-  const invite = field("Invite");
   const dialog = field("Dialog");
   const stage = field("Stage");
   const progress = field("Progress");
@@ -60,16 +58,8 @@ export function initializeWrapped(playlist) {
   let lastTime;
   let number;
 
-  function offer() {
-    const ready = getActiveUser() && cardsLoaded();
-    field("Replay").hidden = !ready;
-    field("Start").hidden = !ready;
-    invite.hidden = !ready || !!localStorage.getItem(seenKey());
-  }
-
-  function dismiss() {
-    localStorage.setItem(seenKey(), "seen");
-    invite.hidden = true;
+  function updateVisibility() {
+    field("Start").hidden = !getActiveUser() || !cardsLoaded();
   }
 
   function schedule() {
@@ -126,15 +116,11 @@ export function initializeWrapped(playlist) {
     progress.replaceChildren(...slides.map(() => document.createElement("span")));
     paused = motion.matches;
     openDialog("wrappedDialog", "wrappedNext");
-    dismiss();
     show(0);
     playlist.startWrapped();
   }
 
-  field("Open").addEventListener("click", open);
-  field("Replay").addEventListener("click", open);
   field("Start").addEventListener("click", open);
-  field("Dismiss").addEventListener("click", dismiss);
   next.addEventListener("click", () => {
     if (index === slides.length - 1) playlist.startWrapped();
     show((index + 1) % slides.length);
@@ -182,8 +168,8 @@ export function initializeWrapped(playlist) {
   });
   onUserChange(() => {
     dialog.close();
-    offer();
+    updateVisibility();
   });
-  onStoreChange(offer);
-  offer();
+  onStoreChange(updateVisibility);
+  updateVisibility();
 }
