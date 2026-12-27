@@ -74,5 +74,5 @@ test("an address that is not ours gets the same answer as a typo", async ({ page
   await page.locator("#userToggle").click();
   await page.locator("#authEmail").fill("stranger@example.com");
   await page.locator("#authSend").click();
-  await expect(page.locator("#authStatus")).toHaveText("could not send a link to this address");
+  await expect(page.locator("#authStatus")).toHaveText("could not send a link to this address :(");
 });
