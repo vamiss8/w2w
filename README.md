@@ -21,6 +21,10 @@ The site: https://w2w-35k.pages.dev
   (planned, started, watched), dates, and a status of two digits, Vika's and
   Vlad's, where a 1 means that one of us had seen it before.
 - **Hearts.** Each of us rates a watched card out of ten, in our own row only.
+- **Guess each other's ratings.** In **watched**, we both get the same five
+  titles each day from the ones we both rated. An exact guess earns two points,
+  one away earns one. Copy the score without spoilers or play a bonus round
+  with the remaining titles. Playing leaves our ratings untouched.
 - **Comments**, one per card for each of us. They also keep how far into a
   series we are, an entry per evening (`9.25.2026 - ep2;`), and **+1** on a
   started card marks the episode shown as watched and saves the next stopping
@@ -211,6 +215,11 @@ License. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
   Влада, где 1 значит, что этот из нас уже видел её раньше.
 - **Сердечки.** Каждый из нас оценивает посмотренную карточку из десяти, только
   в своей строке.
+- **Угадай оценку.** В разделе **watched** у нас каждый день одна и та же
+  пятёрка фильмов и сериалов на двоих. В игру попадают только карточки с обеими
+  оценками. За точный ответ получаем два очка, за промах на единицу — одно.
+  Можно скопировать результат без спойлеров и сыграть бонусный раунд на
+  оставшихся карточках. Оценки в карточках игра не меняет.
 - **Комментарии**, по одному на карточку у каждого из нас. В них же хранится,
   докуда мы досмотрели сериал, по записи на вечер (`9.25.2026 - ep2;`), а
   **+1** на начатой карточке отмечает показанный эпизод просмотренным и
