@@ -185,6 +185,10 @@
       <div class="view-head">
         <h2 class="view-title" id="watchedTitle">watched already</h2>
         <p class="view-count" data-count role="status"></p>
+        <button class="tonight-btn members-only" id="quizStart" type="button" hidden
+          data-hint="a daily game for two. guess each other's ratings on the same movies">
+          <span class="tonight-spark" aria-hidden="true">♥</span> <span id="quizLabel"></span>
+        </button>
       </div>
 
       <div class="toolbar">
@@ -555,6 +559,17 @@
         <button class="btn ghost" id="confirmCancel" type="button" data-close>cancel</button>
         <button class="btn danger" id="confirmOk" type="button">delete</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog quiz" id="quizDialog" aria-labelledby="quizLabel" data-light-dismiss>
+    <div class="dialog-body">
+      <div class="quiz-head">
+        <span id="quizRound"></span>
+        <button class="pill" type="button" data-close aria-label="close game">close</button>
+      </div>
+      <div id="quizProgress" aria-hidden="true"></div>
+      <div id="quizStage"></div>
     </div>
   </dialog>
 

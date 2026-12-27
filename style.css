@@ -2965,6 +2965,136 @@ body:not([data-section="to-watch"]):not([data-section="watched"]) .fab {
   }
 }
 
+/* the daily rating game */
+.quiz {
+  --partner: var(--vika);
+  width: min(460px, calc(100vw - 24px));
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--partner) 17%, transparent), transparent 68%),
+    linear-gradient(155deg, #17132c, #0b0914 80%);
+  border-color: var(--line-strong);
+}
+
+.quiz[data-partner="vlad"] { --partner: #bc9aff; }
+.quiz .dialog-body { padding: 18px clamp(14px, 5vw, 28px) 26px; }
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold);
+  font: 600 0.72rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+#quizProgress {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 0;
+}
+
+#quizProgress span {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--pill);
+  background: var(--line);
+}
+
+.quiz .earned-0 { color: var(--muted); }
+.quiz .earned-1 { color: var(--partner); }
+.quiz .earned-2 { color: var(--gold); }
+#quizProgress [class^="earned-"] { background: currentColor; }
+#quizProgress .current { background: var(--ink); box-shadow: 0 0 9px var(--partner); }
+
+.quiz-scene::before {
+  content: "✧  ♥  ✧";
+  display: block;
+  margin: 24px auto 10px;
+  color: var(--partner);
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 16px var(--partner);
+}
+
+.quiz-title {
+  font: italic 600 clamp(1.7rem, 6vw, 2.35rem)/1.12 Georgia, serif;
+  color: #fff3dc;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.quiz-date, .quiz-rule, .quiz-comparison span {
+  font: 0.78rem var(--font-mono);
+  color: var(--ink-soft);
+  margin-top: 12px;
+}
+
+.quiz-question, .quiz-comparison, .quiz-recap {
+  margin: 24px 0 16px;
+  border-top: 1px dashed var(--line-strong);
+  padding: 20px 0 0;
+  font-size: 0.92rem;
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quiz-choice {
+  min-height: 48px;
+  font: 600 1.1rem var(--font-mono);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.quiz-choice:is(:hover, :focus-visible) {
+  color: var(--partner);
+  border-color: currentColor;
+  transform: translateY(-2px);
+}
+
+.quiz-comparison { display: grid; grid-template-columns: 1fr 1fr; }
+.quiz-comparison strong {
+  display: block;
+  margin-top: 6px;
+  font: 600 2rem var(--font-mono);
+}
+
+.quiz-comparison div + div { border-left: 1px solid var(--line); color: var(--partner); }
+.quiz-verdict { color: var(--gold); margin: 20px auto; font-size: 1.1rem; }
+.quiz-recap { padding-top: 8px; }
+.quiz-recap li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2ch;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+  font: 0.84rem var(--font-mono);
+}
+
+.quiz-recap li + li { border-top: 1px solid var(--line-soft); }
+.quiz-recap span:first-child { font-family: var(--font-content); text-align: left; overflow-wrap: anywhere; }
+.quiz .btn { min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-scene { animation: quiz-enter 0.45s var(--ease-out); }
+  .quiz-comparison strong { animation: quiz-reveal 0.55s var(--ease-out) both; }
+  .quiz-comparison div + div strong { animation-delay: 0.2s; }
+}
+
+@keyframes quiz-enter {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes quiz-reveal {
+  from { opacity: 0; transform: perspective(350px) rotateX(-90deg); }
+}
+
 /* =========================
    TOASTS
    ========================= */
