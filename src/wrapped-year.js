@@ -24,9 +24,20 @@ function ratings(rows, name) {
 }
 
 export function wrappedYear() {
-  const cards = allCards();
-  const watched = cards.filter(r => r.state === STATE_WATCHED && inYear(finish(r)))
-    .sort((a, b) => finish(a) - finish(b) || a.id - b.id);
+  const key = `w2w.wrapped.${YEAR}`;
+  const archived = new Date().getFullYear() > YEAR;
+  if (archived) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && Array.isArray(saved.top) && Array.isArray(saved.months)) return saved;
+    } catch {
+      // Storage can be disabled or cleared between visits.
+    }
+  }
+  const watched = allCards().filter(r => r.state === STATE_WATCHED && inYear(finish(r)))
+    .sort((a, b) => finish(a) - finish(b) || a.id - b.id)
+    .map(({ title, start_date, end_date, imdb_id, status, vika_score, vlad_score }) =>
+      ({ title, start_date, end_date, imdb_id, status, vika_score, vlad_score }));
 
   const months = Array(12).fill(0);
   const weekdays = Array(7).fill(0);
@@ -41,7 +52,7 @@ export function wrappedYear() {
 
   const both = watched.filter(r => r.vika_score > 0 && r.vlad_score > 0).reverse();
   const record = Math.max(0, ...dates.values());
-  return {
+  const summary = {
     total: watched.length,
     dates: dates.size,
     doubles: [...dates.values()].filter(n => n > 1).length,
@@ -58,4 +69,12 @@ export function wrappedYear() {
     agreed: both.filter(r => gap(r) === 0).length,
     close: both.filter(r => gap(r) <= 1).length,
   };
+  if (archived && watched.length) {
+    try {
+      localStorage.setItem(key, JSON.stringify(summary));
+    } catch {
+      // Replay still works when storage is unavailable.
+    }
+  }
+  return summary;
 }
