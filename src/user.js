@@ -103,7 +103,7 @@ export function openAuthDialog() {
   openDialog("authDialog", hasSession ? "authSignOut" : "authEmail");
 }
 
-// supabase answers a refused address and a rate limit with different errors.
+// supabase answers a refused address and a rate limit with different errors;
 // only the rate limit is worth telling apart: saying which addresses are ours
 // would tell a stranger the same
 function describeSendError(error) {
