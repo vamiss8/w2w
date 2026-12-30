@@ -3,7 +3,7 @@
 // loved most and the ones we saw differently.
 //
 // one chart, the months, and everything else is a number or a short list:
-// a handful of headline figures read better as figures than as bars.
+// a handful of headline figures read better as figures than as bars
 
 import { LIST_WATCHED, STATE_PLANNED, STATUS_CODES, listOf, normalizeStatusCode, stateOf, titleOf } from "./cards.js";
 import { parseISODate } from "./dates.js";
