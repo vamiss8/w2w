@@ -34,7 +34,7 @@ function el(tag, className, text) {
 }
 
 // when a watched card was finished: the last day of a series, the one day of
-// a film. a card with neither date is counted, but in no month
+// a film; a card with neither date is counted, but in no month
 function finishedOn(row) {
   return parseISODate(row.end_date) || parseISODate(row.start_date);
 }
